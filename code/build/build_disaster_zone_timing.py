@@ -18,6 +18,9 @@
 #          raw_data/taxi_zones/{taxi_zone_lookup.csv,taxi_zones_shp/}
 # Outputs: clean_data/disaster/nyc_disaster_event_timing.parquet  (one row per event)
 #          clean_data/disaster/nyc_disaster_zone_hours.parquet    (event x zone x hour)
+#          clean_data/disaster/nyc_disaster_events.{parquet,csv}  (OVERWRITTEN: start/end/peak := measured;
+#                                                  Step 2 values kept as *_catalog; user-approved 2026-12-03)
+# Run:     after build_disaster_catalog.py; pass --overwrite when the outputs already exist.
 # Timezones: every stored timestamp is America/New_York (tz-aware). Nothing is converted
 #          twice: weather_zone_hour.parquet is already local; ASOS / CO-OPS / VTEC are UTC and
 #          are used as UTC internally (hour index = hours since the Unix epoch, DST-safe) and
@@ -52,6 +55,8 @@ EVENTS = OUT_DIR / "nyc_disaster_events.parquet"
 NCEI_STAGING = OUT_DIR / "nyc_disaster_ncei_records.parquet"
 OUT_TIMING = OUT_DIR / "nyc_disaster_event_timing.parquet"
 OUT_ZONE_HOURS = OUT_DIR / "nyc_disaster_zone_hours.parquet"
+EVENTS_CSV = OUT_DIR / "nyc_disaster_events.csv"
+CATALOG_TIME_COLS = ("start_datetime", "end_datetime", "peak_hour")
 
 # ---- thresholds and rules (plan Step 3; all measured-timing constants live here) ----
 ZONE_RAIN_THRESHOLD_MM = 2.5     # zone-hour exposed if MRMS precip_mm >= this (== catalog RAIN_RUN_THRESHOLD_MM)
@@ -69,6 +74,11 @@ CITYWIDE_PAD_HOURS = 3           # pad for ASOS / CO-OPS events (matches the cat
 CONFIRM_PAD_HOURS = 2            # a citywide run must overlap the NCEI window +- this, else reported_only
 FETCH_PAD_HOURS = 96             # weather is fetched this far beyond the search region so runs can extend
 LAG_PAD_HOURS = 12               # 311 lag: first complaint in [onset - pad, zone end + pad)
+UNION_PAD_HOURS = 7              # tropical union window = hull(NCEI window, catalog start/end) +- this. User asked to include
+                                 # Isaias's 03:00-04:00 rain (7 h before its window) but not Ida's morning showers (last exposed
+                                 # hour 09:00, 8 h before its 17:00 window): 7 h is the only value doing both (2026-12-03)
+TC_HIT_KM = 150                  # tropical storms timed only if closest approach <= this (Fay, Isaias, Elsa, Henri, Ida);
+                                 # remote remnants (Zeta, Fred, Debby) -> reported_only (user decision 2026-12-03)
 SENSITIVITY_ONLY_TROPICAL = True
 
 NS_PER_H = 3_600_000_000_000
@@ -237,13 +247,16 @@ def extend_run(exp: np.ndarray, valid: np.ndarray, i: int, step: int, gap: int) 
 
 
 def measure_zone_source(G: dict, var: str, cov: str, thr: float, sign: int, gap: int,
-                        r0: int, r1: int, union: bool = False) -> dict:
+                        r0: int, r1: int, union: tuple | None = None) -> dict:
     """Per-zone run. sign=+1: exposed if value >= thr (rain, heat); sign=-1: value <= thr (cold).
     Region [r0, r1) (indices into the event grid) is where each zone's peak is searched; the run around
     that peak may extend beyond the region. Returns onset/end(exclusive)/peak as grid indices (-1 = none).
-    union=True (tropical events, user decision 2026-12-03): the run spans the zone's FIRST to LAST exposed
-    hour in the region, each extended outward, so multi-band storms (Elsa, Henri, Debby) give every zone one
-    window covering all bands instead of whichever band was wettest there. exp_grid keeps the gaps."""
+    union=(u0, u1) (tropical events, user decision 2026-12-03: union restricted to the storm window): the run
+    spans the zone's FIRST to LAST exposed hour inside [u0, u1) (grid indices = catalog/NCEI storm window +-
+    UNION_PAD_HOURS), each extended outward, so multi-band storms (Elsa, Henri) give every zone one window
+    covering all bands. Rain outside [u0, u1) (e.g. Ida's morning showers) is not merged: a gap cap cannot
+    separate it (Ida gaps 7-8 h vs Elsa 6-11 h). A zone with no exposed hour in [u0, u1) falls back to the
+    single-peak rule. The peak is the wettest hour inside the final run. exp_grid keeps the gaps."""
     x = sign * G[var]
     valid = ~np.isnan(x) & (G[cov] >= MIN_COVER)
     t = sign * thr
@@ -258,10 +271,11 @@ def measure_zone_source(G: dict, var: str, cov: str, thr: float, sign: int, gap:
             continue
         xs = np.where(valid[z, r0:r1], x[z, r0:r1], -np.inf)
         pk = r0 + int(np.argmax(xs))
-        if union:
-            hit = r0 + np.flatnonzero(exp[z, r0:r1])
+        hit = np.flatnonzero(exp[z, max(r0, union[0]):min(r1, union[1])]) + max(r0, union[0]) if union else []
+        if len(hit):
             lo = extend_run(exp[z], valid[z], int(hit[0]), -1, gap)
             hi = extend_run(exp[z], valid[z], int(hit[-1]), +1, gap)
+            pk = lo + int(np.argmax(np.where(valid[z, lo:hi + 1], x[z, lo:hi + 1], -np.inf)))
         else:
             lo = extend_run(exp[z], valid[z], pk, -1, gap)
             hi = extend_run(exp[z], valid[z], pk, +1, gap)
@@ -311,7 +325,13 @@ def main() -> None:
                 sys.exit(f"STOP: {p} already exists - refusing to overwrite (rerun with --overwrite once approved)")
             print(f"WARNING: {p} already exists - overwriting (--overwrite)")
     tmp_zone_hours = OUT_ZONE_HOURS.with_suffix(".parquet.tmp")
-    ev = pd.read_parquet(EVENTS, engine="pyarrow").sort_values("start_datetime").reset_index(drop=True)
+    ev = pd.read_parquet(EVENTS, engine="pyarrow")
+    # update_catalog() overwrites the catalog's start/end/peak with measured values and keeps the Step 2 values as
+    # *_catalog. Measurement always starts from the Step 2 values, so reruns do not feed on their own output.
+    for c in CATALOG_TIME_COLS:
+        if f"{c}_catalog" in ev.columns:
+            ev[c] = ev[f"{c}_catalog"]
+    ev = ev.sort_values("start_datetime").reset_index(drop=True)
     print(f"events: {len(ev)}; types: {ev['event_type_primary'].value_counts().to_dict()}")
     assert str(ev["start_datetime"].dt.tz) == NY
     assert set(ev["event_type_primary"]) <= set(SOURCE_BY_TYPE), "unmapped event_type_primary"
@@ -369,15 +389,24 @@ def main() -> None:
         lo_h, hi_h = int(r["fetch_lo_h"]), int(r["fetch_hi_h"])
         r0, r1 = int(r["region_lo_h"]) - lo_h, int(r["region_hi_h"]) - lo_h
         G = event_grids(W, bounds[k], bounds[k + 1], zmap, nz, lo_h, hi_h)
+        union_win = None
+        if r["is_tropical"]:      # storm window = hull(NCEI, catalog start/end), grid indices relative to lo_h
+            u_s = pd.Series([r["start_datetime"], ncei_s]).min()
+            u_e = pd.Series([r["end_datetime"], ncei_e]).max()
+            union_win = (ts_to_h(u_s) - UNION_PAD_HOURS - lo_h, ts_to_h_ceil(u_e) + UNION_PAD_HOURS - lo_h)
+        tc_hit = bool(r["is_tropical"]) and has_val(r["tc_closest_km"]) and r["tc_closest_km"] <= TC_HIT_KM
+        remote_tc = bool(r["is_tropical"]) and not tc_hit
 
         source, resolution, reason, thr_used, thr_unit = "reported_only", "citywide", None, np.nan, ""
         m = None
         if etype == "other":
             reason = "; ".join(OTHER_RULES[t][1] for t in str(r["ncei_event_types"]).split(";"))[:200]
+        elif remote_tc:
+            reason = f"remote_tc: closest approach {r['tc_closest_km']:.0f} km > TC_HIT_KM={TC_HIT_KM}; city rain not attributable"
         elif src_rule == "mrms_zone":
             thr_used, thr_unit = ZONE_RAIN_THRESHOLD_MM, "mm/h"
             m = measure_zone_source(G, "precip_mm", "precip_cover_share", thr_used, +1, RAIN_GAP_HOURS, r0, r1,
-                                    union=bool(r["is_tropical"]))
+                                    union=union_win)
             source, resolution = ("mrms_zone", "zone") if m["n_zones"] > 0 else ("reported_only", "citywide")
             if m["n_zones"] == 0:
                 reason = "no_zone_over_threshold_in_search_region"
@@ -410,6 +439,16 @@ def main() -> None:
                 m["start"], m["end_city"], m["peak_city"] = c["start"] - lo_h, c["end_city"] - lo_h, c["peak_city"] - lo_h
         measured = source != "reported_only"
 
+        # ---- surge timing (Battery, citywide): coastal floods reuse the main run; hit-city tropical storms get it
+        # as a second hazard channel inside the storm window (their main timing is zone rain) ----
+        surge = None
+        if source == "coops_station":
+            surge = dict(start=m["start"] + lo_h, end_city=m["end_city"] + lo_h, peak_city=m["peak_city"] + lo_h)
+        elif tc_hit:
+            s_lo, s_hi = union_win[0] + lo_h, union_win[1] + lo_h
+            c_s = measure_citywide(coops, SURGE_THRESHOLD_M, s_lo, s_hi, s_lo, s_hi)
+            surge = None if "reason" in c_s else c_s
+
         # ---- reported_only: keep NCEI times (or the catalog window for TC-only rows), flag ----
         if not measured:
             rs = ncei_s if has_val(ncei_s) else r["start_datetime"]
@@ -438,7 +477,7 @@ def main() -> None:
         # ---- sensitivity (tropical events, 7.6 mm/h) ----
         if etype == "tropical_cyclone" and SENSITIVITY_ONLY_TROPICAL:
             ms = measure_zone_source(G, "precip_mm", "precip_cover_share", RAIN_SENSITIVITY_MM, +1,
-                                     RAIN_GAP_HOURS, r0, r1, union=bool(r["is_tropical"]))
+                                     RAIN_GAP_HOURS, r0, r1, union=union_win)
             sens_rows.append(dict(event_id=eid, event_name=r["event_name"], n_base=n_exp if measured else 0,
                                   n_sens=ms["n_zones"],
                                   start_base=h_to_ts(start_abs) if measured else pd.NaT,
@@ -519,6 +558,7 @@ def main() -> None:
         df["event_hour"] = np.asarray(ev_hour).ravel().astype("float32")
         df["warning_active"] = warn.ravel()
         df["n_flood_311"] = n311.ravel()
+        df["surge_active"] = np.broadcast_to((hrs >= surge["start"]) & (hrs < surge["end_city"]), (nz, T)).ravel()             if surge else False     # Battery surge >= SURGE_THRESHOLD_M in this hour (citywide; one gauge)
         df["timing_source"] = source
         tab = pa.Table.from_pandas(df, preserve_index=False) if schema is None else \
             pa.Table.from_pandas(df, schema=schema, preserve_index=False)
@@ -572,6 +612,11 @@ def main() -> None:
             threshold_value=thr_used, threshold_unit=thr_unit,
             winter_qpe=bool(etype == "winter_storm"), ncei_overlap=ncei_overlap,
             asos_peak_wind_hour=aw_h, asos_peak_wind_ms=aw_v, reported_only_reason=reason,
+            tc_hit_city=tc_hit,
+            surge_start_measured=h_to_ts(surge["start"]) if surge else pd.NaT,
+            surge_end_measured=h_to_ts(surge["end_city"]) if surge else pd.NaT,
+            surge_peak_measured=h_to_ts(surge["peak_city"]) if surge else pd.NaT,
+            surge_peak_m=float(coops.get(pd.Timestamp(surge["peak_city"] * NS_PER_H, tz="UTC"), np.nan)) if surge else np.nan,
         ))
 
         # VTEC warning -> borough onset (zone-source rain events): first FF/SV/TR warning per borough
@@ -594,17 +639,48 @@ def main() -> None:
     tmp_zone_hours.replace(OUT_ZONE_HOURS)     # written to a temp file so a crash never leaves a partial output
     timing = pd.DataFrame(trows)
     for c in ("start_measured", "end_measured", "peak_measured", "start_ncei", "end_ncei", "first_warning_issued",
-              "asos_peak_wind_hour"):
+              "asos_peak_wind_hour", "surge_start_measured", "surge_end_measured", "surge_peak_measured"):
         timing[c] = pd.to_datetime(timing[c], utc=True).dt.tz_convert(NY)
     timing["ncei_overlap"] = timing["ncei_overlap"].astype("boolean")
     timing["n_zones_exposed"] = timing["n_zones_exposed"].astype("int32")
     timing["is_tropical"] = timing["is_tropical"].astype(bool)
+    timing["main_sample"] = timing["timing_source"] != "reported_only"   # user decision 2026-12-03: exclude reported_only
     print(timing.dtypes)
     timing.to_parquet(OUT_TIMING, index=False, engine="pyarrow")
     print(f"Written {n_rows:,} zone-hour rows to {OUT_ZONE_HOURS} ({OUT_ZONE_HOURS.stat().st_size / 1e6:.1f} MB)")
     print(f"Written {len(timing)} timing rows to {OUT_TIMING}")
     report(timing, ev, store, vtec_rows, sens_rows, zone_ids, zone_bor)
+    update_catalog(timing)
     print(f"total run time {time.time() - t_start:.0f}s")
+
+
+# ---------------- catalog update (user decision 2026-12-03) ----------------
+
+def update_catalog(timing: pd.DataFrame) -> None:
+    """Overwrite the catalog's start_datetime / end_datetime / peak_hour with the measured values (America/New_York)
+    for measured events; reported_only events keep their Step 2 values. Step 2 values are kept as *_catalog, NCEI
+    values stay in *_ncei. Adds timing_source, timing_resolution, tc_hit_city, main_sample (= not reported_only).
+    Other window-based catalog attributes (rain totals, impacts, overlaps) still use the Step 2 window."""
+    ev = pd.read_parquet(EVENTS, engine="pyarrow")
+    print(f"\nWARNING: overwriting {EVENTS.name} and {EVENTS_CSV.name} start/end/peak with measured timing")
+    for c in CATALOG_TIME_COLS:
+        if f"{c}_catalog" not in ev.columns:
+            ev[f"{c}_catalog"] = ev[c]
+    ev = ev.drop(columns=[c for c in ("timing_source", "timing_resolution", "tc_hit_city", "main_sample")
+                          if c in ev.columns])
+    t = timing.set_index("event_id")
+    ev = ev.join(t[["timing_source", "timing_resolution", "tc_hit_city", "main_sample"]], on="event_id")
+    assert ev["timing_source"].notna().all(), "catalog event missing from the timing table"
+    meas = ev["main_sample"].to_numpy()
+    for c, n in zip(CATALOG_TIME_COLS, ("start_measured", "end_measured", "peak_measured")):
+        ev[c] = ev[f"{c}_catalog"].where(~meas, ev["event_id"].map(t[n]))
+        assert str(ev[c].dt.tz) == NY, f"{c} tz is wrong"
+    ev["duration_hours"] = (ev["end_datetime"] - ev["start_datetime"]).dt.total_seconds() / 3600
+    ev.to_parquet(EVENTS, index=False, engine="pyarrow")
+    ev.to_csv(EVENTS_CSV, index=False)
+    back = pd.read_parquet(EVENTS, engine="pyarrow")
+    print(f"catalog rewritten: {len(back)} events x {back.shape[1]} cols; measured times for {int(back['main_sample'].sum())}; "
+          f"start tz {back['start_datetime'].dt.tz}; NaN start {int(back['start_datetime'].isna().sum())}")
 
 
 # ---------------- validation and report ----------------
@@ -656,15 +732,24 @@ def report(timing, ev, store, extra_rows, sens_rows, zone_ids, zone_bor) -> None
     z["onset_ts"] = hours_to_ny(z["onset"].to_numpy()).to_numpy()
     print(z.groupby("borough")["onset_ts"].agg(["count", "min", "median", "max"]).to_string())
 
-    print("\n===== 311 lag: zone onset -> first flood complaint (hours; rain events) =====")
-    lags = pd.DataFrame([x for x in extra_rows if x["kind"] == "lag311"])
-    if len(lags):
-        print(lags["lag"].describe(percentiles=[.05, .25, .5, .75, .95]).round(2).to_string())
-        print(f"share of event-zones with lag < 0: {(lags['lag'] < 0).mean():.3f}; lag in [0,3]: "
-              f"{((lags['lag'] >= 0) & (lags['lag'] <= 3)).mean():.3f}; n events: {lags['event_id'].nunique()}")
-        print("per-event median lag distribution:")
-        print(timing["flood311_lag_hours_median"].describe().round(2).to_string())
+    # 311 check: complaints by hour relative to each exposed zone's own onset, pooled over rain events.
+    # Correct onsets show a jump at h = 0 over the pre-onset baseline. (A "first complaint after onset - pad"
+    # lag is not used: it mostly picks up baseline complaints in the pad and reads as negative lags.)
+    print("\n===== 311 flood complaints by hours_from_zone_onset (exposed zones; tropical/flash flood/thunderstorm) =====")
+    rain_ids = timing.loc[(timing["timing_source"] == "mrms_zone") &
+                          timing["event_type_primary"].isin(LAG_311_TYPES), "event_id"].tolist()
+    h311 = con.sql(f"""select cast(hours_from_zone_onset as int) as h, sum(n_flood_311) as n
+                       from read_parquet('{zh}') where zone_exposed and hours_from_zone_onset between -12 and 12
+                       and list_contains(?, event_id) group by 1 order by 1""", params=[rain_ids]).df()
+    print(h311.set_index("h")["n"].to_string())
+    base = h311.loc[h311["h"].between(-12, -4), "n"].mean()
+    post = h311.loc[h311["h"].between(1, 3), "n"].mean()
+    print(f"mean complaints/hour: baseline h in [-12,-4] {base:.0f}; h in [1,3] {post:.0f}; ratio {post / base:.1f}")
+    print("per-event median 311 lag (first complaint in [onset-12h, end+12h); descriptive only):")
+    print(timing["flood311_lag_hours_median"].describe().round(2).to_string())
 
+    # Onset = start of the first hour >= 2.5 mm/h (light rain, hour-beginning label); FF/SV warnings follow
+    # heavy rain and carry minute times, so small negative values are expected, not a timing error.
     print("\n===== VTEC: first warning issue vs borough measured onset (hours; + = warning BEFORE onset) =====")
     vr = pd.DataFrame([x for x in extra_rows if x["kind"] == "vtec"])
     if len(vr):

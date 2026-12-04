@@ -362,3 +362,10 @@ Then ask whether to overwrite `nyc_disaster_events.parquet` so that its
      `n_zones_exposed` and onset times for the tropical events.
 8. Score against `.claude/rules/verification-and-quality.md` (≥80 to commit). Update the session
    log and commit on the branch.
+
+## Post-implementation revisions (2026-12-03, user decisions)
+- Tropical union rule restricted to the storm window: hull(NCEI, catalog start/end) ± `UNION_PAD_HOURS = 7`.
+- `TC_HIT_KM = 150`: Fay, Isaias, Elsa, Henri, Ida timed; Zeta, Fred, Debby → `reported_only` (remote_tc).
+- Surge (Battery, ≥ 0.5 m) timed as a second, citywide channel for hit-city tropical storms; zone-hours `surge_active`.
+- Catalog `start_datetime`/`end_datetime`/`peak_hour` overwritten with measured values (Step 2 values kept as `*_catalog`).
+- `reported_only` events excluded from analysis by default (`main_sample`).
