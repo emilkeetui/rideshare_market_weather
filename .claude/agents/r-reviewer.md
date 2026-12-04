@@ -115,7 +115,7 @@ work, that is itself a finding.
 
 ## Scoring
 
-Apply `.claude/rules/quality-gates.md`:
+Apply `.claude/rules/verification-and-quality.md`:
 - **80 (commit):** no Critical issues; categories 1, 5, 6, 7, 8 pass
 - **90 (peer-review ready):** no Critical or Major issues; all 10 categories pass
 

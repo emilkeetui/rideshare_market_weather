@@ -8,7 +8,7 @@ allowed-tools: ["Bash", "Read", "Grep"]
 # Regression Table Workflow
 
 Run the regression script, verify the LaTeX output, and confirm the table meets the
-econometric quality standard in `.claude/rules/quality-gates.md`.
+econometric quality standard in `.claude/rules/verification-and-quality.md`.
 
 **Input:** `$ARGUMENTS` — script name (default: `did_ida.r`) and optionally a specific
 table name to check (e.g. `es_fare_per_mile_flooded`).

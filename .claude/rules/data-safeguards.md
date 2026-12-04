@@ -12,7 +12,7 @@
 **Download exception.** This project acquires nearly all of its raw data by download, so
 NEW files may be written into the registered download folders listed in
 `.claude/hooks/protect-raw-data.py` (`raw_data/hvfhv`, `raw_data/taxi_zones`,
-`raw_data/weather`, `raw_data/flooding`, `raw_data/chicago_tnp`, `raw_data/subway`).
+`raw_data/weather`, `raw_data/flooding`, `raw_data/chicago_tnp`, `raw_data/subway`, `raw_data/disasters`).
 Destructive operations are blocked there too. To add a new download target, add it to
 `EXEMPT_DIRS` in the hook and say so — do not work around the hook.
 

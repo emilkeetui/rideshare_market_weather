@@ -9,6 +9,15 @@
             "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/protect-raw-data.py"
           }
         ]
+      },
+      {
+        "matcher": "Read|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/read-guard.py"
+          }
+        ]
       }
     ],
     "PostToolUse": [

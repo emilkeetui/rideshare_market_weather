@@ -13,7 +13,7 @@ import glob
 from datetime import datetime, timezone
 
 LOGS_DIR = os.path.join(os.path.dirname(__file__), "..", "logs")
-PLANS_DIR = os.path.expanduser("~/.claude/plans")
+PLANS_DIR = os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "plans")
 
 def get_most_recent_log() -> str | None:
     pattern = os.path.join(LOGS_DIR, "*.md")

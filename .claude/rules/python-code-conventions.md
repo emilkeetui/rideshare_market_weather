@@ -1,3 +1,8 @@
+---
+paths:
+  - "code/**/*.py"
+---
+
 # Python Code Conventions
 
 **Python owns the whole build side of this project:** downloads, trip-level cleaning,
