@@ -31,6 +31,7 @@ EXEMPT_DIRS = (
     "raw_data/chicago_tnp",
     "raw_data/subway",
     "raw_data/disasters",
+    "raw_data/reddit",
 )
 
 # Regex alternation of the exempt leaf names, used to find non-exempt raw_data refs.
