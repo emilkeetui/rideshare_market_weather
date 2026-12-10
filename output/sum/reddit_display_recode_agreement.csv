@@ -1,0 +1,6 @@
+feature,n_posts,pct_agree,kappa,n_both_coded,pct_agree_both,kappa_both
+destination,554,0.984,0.815,21,0.952,0.938
+upfront_total_pay,554,0.944,0.79,68,0.956,0.931
+rate_card,554,0.984,0.79,19,0.842,0.715
+rider_fare_after,554,0.987,0.789,14,0.929,0.774
+surge_type,554,0.986,0.783,15,1,1
