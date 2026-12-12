@@ -1,0 +1,38 @@
+\begin{table}[htbp]
+\caption{What NYC-area drivers saw in the Uber and Lyft apps: dated claims tested against Reddit posts}
+\label{tab:reddit_display_claims}
+\centering\scriptsize
+\begin{adjustbox}{max width=\textwidth}
+\begin{tabular}{l l p{5.5cm} l l r r l p{4cm}}
+\hline
+Claim & Where & Claim (from the doc) & Claimed & Verdict & Consistent & Against & Dates (consistent / against) & Review note \\
+\hline
+U1a & uber, nyc5 & Request shows distance or time to pickup & shown & supported & 3 (1/2) & 0 (0/0) & 2023-03 to 2024-10 / -- &  \\
+U1b & uber, nyc5 & Request shows rider star rating & shown & supported & 4 (1/3) & 0 (0/0) & 2019-08 to 2024-10 / -- &  \\
+U1c & uber, nyc5 & Destination not on the request; shown after accepting or after trip start & not\_shown & supported & 2 (0/2) & 0 (0/0) & 2024-10 to 2025-09 / -- &  \\
+U1d & uber, nyc5 & No pay for the trip on the request; pay shown after the trip & not\_shown & supported & 5 (0/5) & 0 (0/0) & 2022-03 to 2025-05 / -- &  \\
+U2 & uber, nyc5 & Trip length and direction shown only at Uber Pro Gold+ with $\geq$85\% acceptance; others see only a 45+ min long-trip flag & shown\_if\_gated & silent & 1 (1/0) & 0 (0/0) & 2023-04 / -- & 45+ min long-trip flags recoded as consistent \\
+U3 & uber, nyc5 & Pay is a rate card (per mile plus per minute) at or above the TLC floor & shown & supported & 9 (6/3) & 0 (0/0) & 2019-02 to 2025-08 / -- &  \\
+U4a & uber, nyc5 & Surge shown as a dollar add-on (+\$) on the heat map & shown & supported & 18 (18/0) & 0 (0/0) & 2022-04 to 2026-01 / -- &  \\
+U4b & uber, nyc5 & Whether the NYC request card shows the surge amount is undocumented & undocumented & descriptive (no verdict rule) & 0 (0/0) & 0 (0/0) & -- / -- &  \\
+U5 & uber, nyc\_suburb & Upfront pay and Trip Radar in NYC suburbs from 5 Nov 2025; no 85\% acceptance needed & became\_shown & supported & 10 (5/5) & 0 (0/0) & 2025-11 to 2026-10 / -- & Launch-day (2025-11-05) 'not yet' posts not counted against \\
+U6 & uber, other\_us & POSITIVE CONTROL: upfront pay pilot Feb 2022 (24 cities); most of US by Jul 2022 & became\_shown & supported & 17 (0/17) & 0 (0/0) & 2022-02 to 2022-12 / -- & Not-shown posts before Aug 2022 (non-pilot cities) not counted against \\
+U7 & uber, nyc\_suburb\_nj & App update drops direction for some Gold and Diamond drivers; length still shown & became\_hidden & silent & 1 (0/1) & 0 (0/0) & 2025-01 / -- &  \\
+U8 & uber, nyc5 & Uber NYC reservations may show more info; upfront payouts on reservations reported removed Apr 2024 & mixed & descriptive (no verdict rule) & 0 (0/0) & 0 (0/0) & -- / -- & Two posts on ordinary requests moved to U1d \\
+U9 & uber, us & New Uber Pro program in all US markets except NYC; NYC stays on the original program & program & descriptive (no verdict rule) & 2 (0/2) & 0 (0/0) & 2026-04 to 2026-07 / -- &  \\
+L1 & lyft, nyc5 & No upfront pay in NYC & not\_shown & silent & 0 (0/0) & 0 (0/0) & -- / -- &  \\
+L2a & lyft, nyc5 & Destination shown before accepting about Nov 2022 to Jul 2024; not shown Aug 2022 & shown & silent & 1 (0/1) & 0 (0/0) & 2023-10 / -- &  \\
+L2b & lyft, nyc5 & Destination preview removed Jul 2024 ('Lyft is now like Uber') & became\_hidden & silent & 1 (0/1) & 0 (0/0) & 2024-07 / -- &  \\
+L2c & lyft, nyc5 & Trip details shown only at 85\% acceptance or above since about Oct 2024 & shown\_if\_gated & supported & 3 (2/2) & 0 (0/0) & 2024-10 to 2025-03 / -- & Lyft help screen dates the 85\% gate to 1 Jul 2024 (post 1dtikad) \\
+L2d & lyft, nyc5 & Request shows rider star rating & shown & silent & 1 (0/1) & 0 (0/0) & 2023-10 / -- &  \\
+L2e & lyft, nyc5 & Pickup distance or time on the request: not documented & undocumented & descriptive (no verdict rule) & 1 (0/1) & 0 (0/0) & 2023-02 / -- &  \\
+L3 & lyft, other\_us & POSITIVE CONTROL: Lyft upfront pay from Oct 2022; nearly 70 regions by Nov 2022 & became\_shown & supported & 12 (0/12) & 0 (0/0) & 2022-11 to 2022-12 / -- &  \\
+L4 & lyft, any & Prime Time \% replaced by flat-\$ Personal Power Zones (2019), dropped about 2022; unverified for NYC & became\_hidden & supported & 2 (0/2) & 0 (0/0) & 2021-05 to 2022-04 / -- & Two 'surge' posts with no \% or \$ detail dropped \\
+G1a & both, nyc5 & Request does not show what the rider pays or the platform cut (doc table: No for NYC on both apps) & not\_shown & silent & 0 (0/0) & 0 (0/0) & -- / -- &  \\
+G1b & both, nyc5 & OPEN: whether the NYC receipt shows the rider fare or platform cut after the trip (doc cites only Uber California 2021) & open & descriptive (no verdict rule) & 18 (10/13) & 0 (0/0) & 2021-09 to 2026-03 / -- & NYC receipts on both apps show rider fare and platform fee \\
+G2 & both, any & Quests and ride bonuses announced in advance; pay for a block of trips & shown & supported & 152 (38/117) & 0 (0/0) & 2019-02 to 2026-11 / -- & Posts saying bonuses were not offered dropped (availability, not display) \\
+\hline
+\end{tabular}
+\end{adjustbox}
+\par\smallskip\parbox{\textwidth}{\scriptsize \textit{Notes:} Counts are distinct Reddit posts (r/uberdrivers, r/lyftdrivers, 2019--2026), with screenshot/text posts in parentheses. Rows coded relevant with high or medium confidence; deliveries excluded; pre-acceptance features only from request cards or unspecified screens. Every row counted against a claim, and every NYC request-card or receipt screenshot, was re-checked by hand; corrections are in docs/reddit\_display\_review\_decisions.csv. Verdict rule: supported = at least 2 consistent posts and none against; contradicted = at least 2 against and none consistent; mixed = both; silent = fewer than 2 relevant posts; descriptive = no test rule. Reddit is a self-selected sample: counts date and confirm features, they do not measure prevalence.}
+\end{table}

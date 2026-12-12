@@ -12,7 +12,7 @@
 5. **Save to disk** — the plan mode system saves to `~/.claude/plans/` automatically
 6. **Present to user** — wait for approval via `ExitPlanMode`
 7. **Save initial session log** — capture goal and key context in `.claude/logs/`
-8. **Implement via orchestrator** — see `orchestrator-research.md`
+8. **Implement via orchestrator** — see `verification-and-quality.md`
 
 ## Non-Trivial Threshold
 

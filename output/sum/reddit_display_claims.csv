@@ -1,0 +1,25 @@
+claim_id,platform,geo,feature,claimed_status,date_from,date_to,claim_text,n_consistent,n_consistent_image,n_consistent_text,n_contradicting,n_contradicting_image,n_contradicting_text,n_contradicting_unreviewed,first_consistent,last_consistent,first_contradicting,last_contradicting,verdict,review_note
+U1a,uber,nyc5,pickup_eta,shown,2019-01,2026-11,Request shows distance or time to pickup,3,1,2,0,0,0,0,2023-03-17,2024-10-11,NA,NA,supported,
+U1b,uber,nyc5,rider_rating,shown,2019-01,2026-11,Request shows rider star rating,4,1,3,0,0,0,0,2019-08-05,2024-10-11,NA,NA,supported,
+U1c,uber,nyc5,destination,not_shown,2019-01,2026-11,Destination not on the request; shown after accepting or after trip start,2,0,2,0,0,0,0,2024-10-11,2025-09-14,NA,NA,supported,
+U1d,uber,nyc5,upfront_total_pay,not_shown,2019-01,2026-11,No pay for the trip on the request; pay shown after the trip,5,0,5,0,0,0,0,2022-03-24,2025-05-07,NA,NA,supported,
+U2,uber,nyc5,trip_length_time,shown_if_gated,2019-01,2026-11,Trip length and direction shown only at Uber Pro Gold+ with >=85% acceptance; others see only a 45+ min long-trip flag,1,1,0,0,0,0,0,2023-04-05,2023-04-05,NA,NA,silent,45+ min long-trip flags recoded as consistent
+U3,uber,nyc5,rate_card,shown,2019-01,2026-11,Pay is a rate card (per mile plus per minute) at or above the TLC floor,9,6,3,0,0,0,0,2019-02-01,2025-08-01,NA,NA,supported,
+U4a,uber,nyc5,surge_plus_dollar,shown,2019-01,2026-11,Surge shown as a dollar add-on (+$) on the heat map,18,18,0,0,0,0,0,2022-04-07,2026-01-27,NA,NA,supported,
+U4b,uber,nyc5,surge_on_request,undocumented,2019-01,2026-11,Whether the NYC request card shows the surge amount is undocumented,0,0,0,0,0,0,0,NA,NA,NA,NA,descriptive (no verdict rule),
+U5,uber,nyc_suburb,upfront_total_pay,became_shown,2025-11,2026-11,Upfront pay and Trip Radar in NYC suburbs from 5 Nov 2025; no 85% acceptance needed,10,5,5,0,0,0,0,2025-11-03,2026-10-09,NA,NA,supported,Launch-day (2025-11-05) 'not yet' posts not counted against
+U6,uber,other_us,upfront_total_pay,became_shown,2022-02,2022-12,POSITIVE CONTROL: upfront pay pilot Feb 2022 (24 cities); most of US by Jul 2022,17,0,17,0,0,0,0,2022-02-15,2022-12-24,NA,NA,supported,Not-shown posts before Aug 2022 (non-pilot cities) not counted against
+U7,uber,nyc_suburb_nj,direction,became_hidden,2025-01,2025-02,App update drops direction for some Gold and Diamond drivers; length still shown,1,0,1,0,0,0,0,2025-01-09,2025-01-09,NA,NA,silent,
+U8,uber,nyc5,upfront_total_pay,mixed,2024-01,2026-11,Uber NYC reservations may show more info; upfront payouts on reservations reported removed Apr 2024,0,0,0,0,0,0,0,NA,NA,NA,NA,descriptive (no verdict rule),Two posts on ordinary requests moved to U1d
+U9,uber,us,acceptance_gate,program,2026-02,2026-11,New Uber Pro program in all US markets except NYC; NYC stays on the original program,2,0,2,0,0,0,0,2026-04-02,2026-07-24,NA,NA,descriptive (no verdict rule),
+L1,lyft,nyc5,upfront_total_pay,not_shown,2022-10,2026-11,No upfront pay in NYC,0,0,0,0,0,0,0,NA,NA,NA,NA,silent,
+L2a,lyft,nyc5,destination,shown,2022-11,2024-07,Destination shown before accepting about Nov 2022 to Jul 2024; not shown Aug 2022,1,0,1,0,0,0,0,2023-10-27,2023-10-27,NA,NA,silent,
+L2b,lyft,nyc5,destination,became_hidden,2024-07,2024-07,Destination preview removed Jul 2024 ('Lyft is now like Uber'),1,0,1,0,0,0,0,2024-07-02,2024-07-02,NA,NA,silent,
+L2c,lyft,nyc5,acceptance_gate,shown_if_gated,2024-10,2026-11,Trip details shown only at 85% acceptance or above since about Oct 2024,3,2,2,0,0,0,0,2024-10-03,2025-03-29,NA,NA,supported,Lyft help screen dates the 85% gate to 1 Jul 2024 (post 1dtikad)
+L2d,lyft,nyc5,rider_rating,shown,2019-01,2026-11,Request shows rider star rating,1,0,1,0,0,0,0,2023-10-27,2023-10-27,NA,NA,silent,
+L2e,lyft,nyc5,pickup_eta,undocumented,2019-01,2026-11,Pickup distance or time on the request: not documented,1,0,1,0,0,0,0,2023-02-12,2023-02-12,NA,NA,descriptive (no verdict rule),
+L3,lyft,other_us,upfront_total_pay,became_shown,2022-10,2022-12,POSITIVE CONTROL: Lyft upfront pay from Oct 2022; nearly 70 regions by Nov 2022,12,0,12,0,0,0,0,2022-11-01,2022-12-13,NA,NA,supported,
+L4,lyft,any,surge_multiplier,became_hidden,2019-01,2023-12,"Prime Time % replaced by flat-$ Personal Power Zones (2019), dropped about 2022; unverified for NYC",2,0,2,0,0,0,0,2021-05-09,2022-04-28,NA,NA,supported,Two 'surge' posts with no % or $ detail dropped
+G1a,both,nyc5,rider_fare_before,not_shown,2019-01,2026-11,Request does not show what the rider pays or the platform cut (doc table: No for NYC on both apps),0,0,0,0,0,0,0,NA,NA,NA,NA,silent,
+G1b,both,nyc5,rider_fare_after,open,2019-01,2026-11,OPEN: whether the NYC receipt shows the rider fare or platform cut after the trip (doc cites only Uber California 2021),18,10,13,0,0,0,0,2021-09-09,2026-03-16,NA,NA,descriptive (no verdict rule),NYC receipts on both apps show rider fare and platform fee
+G2,both,any,bonus_quest_streak,shown,2019-01,2026-11,Quests and ride bonuses announced in advance; pay for a block of trips,152,38,117,0,0,0,0,2019-02-02,2026-11-22,NA,NA,supported,"Posts saying bonuses were not offered dropped (availability, not display)"

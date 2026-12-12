@@ -1,3 +1,9 @@
+---
+paths:
+  - "code/**/*.r"
+  - "code/**/*.R"
+---
+
 # R Code Conventions
 
 **R's role in this project is estimation only** — regressions, tables, figures. All data
@@ -88,7 +94,21 @@ not unexpected signs.
 
 ## Beamer-Compatible Tables
 
-Define `wrap_for_beamer(path)` once in `code/analysis/fhv_reg.r` and source it from any
-script generating `.tex` tables. See CLAUDE.md for the full adjustbox/float nesting rules —
-in short: `wrap_for_beamer()` is only for bare-tabular `etable()` output, and never for a
-file that already contains `\begin{table}`.
+After every bare-tabular `etable()` write, call `wrap_for_beamer(path)` (defined once in
+`code/analysis/fhv_reg.r`; source it from any script that generates `.tex` tables). It
+prepends a `\@ifclassloaded{beamer}` conditional so `\input{reg/table}` works unchanged in
+both beamer frames and regular LaTeX documents, and moves the `notes =` text outside the
+adjustbox so it renders below the table. Both documents must load `\usepackage{adjustbox}`.
+
+**Rules for tables that always compile (adjustbox + float nesting):**
+- `wrap_for_beamer()` is ONLY for bare-tabular `etable()` output (no `style.tex("aer")`,
+  no manual `\begin{table}`). Never call it on a file that already contains
+  `\begin{table}` — wrapping a float in `adjustbox` causes
+  `! LaTeX Error: Not in outer par mode.`
+- For any table needing a caption/label/cross-reference, use
+  `etable(..., style.tex = style.tex("aer", adjustbox = TRUE), title = ..., label = ...)`
+  and do NOT call `wrap_for_beamer()` afterward.
+- Correct nesting is always float-outside, box-inside:
+  `\begin{table} → \caption → \centering → \begin{adjustbox} → tabular → \end{adjustbox} → notes → \end{table}`
+- For hand-assembled multi-panel tables, put `adjustbox` inside the table float around
+  each panel's tabular individually, not around the whole `\begin{table}` block.

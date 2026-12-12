@@ -1,0 +1,8 @@
+claim_id,platform,geo,feature,change,claimed_from,n_old_state,last_old_state,n_new_state,first_new_state,n_new_before_claim,last_old_before_new,first_new_after_claim,overlap,link_last_old,link_first_new
+U5,uber,nyc_suburb,upfront_total_pay,show,2025-11,19,2025-11-05,15,2021-01-16,5,2025-10-29,2025-11-03,TRUE,/r/uberdrivers/comments/1ooz16b/nyc_suburbs_did_upfront_start_yet_its_not_showing/,/r/uberdrivers/comments/kymtzm/trying_not_to_drive_in_nyc/
+U6,uber,other_us,upfront_total_pay,show,2022-02,25,2026-02-18,124,2020-08-22,2,NA,2022-02-15,TRUE,/r/uberdrivers/comments/1r81ch0/psa_all_colorado_drivers/,/r/uberdrivers/comments/ieovf1/so_i_got_this_request_yesterday_lol_la_to_new_york/
+L3,lyft,other_us,upfront_total_pay,show,2022-10,4,2025-05-22,66,2022-08-13,2,NA,2022-11-01,TRUE,/r/lyftdrivers/comments/1ksoq4x/ride_without_upfront_pricing_in_san_diego/,/r/lyftdrivers/comments/wnagnt/i_decided_to_do_some_math_and_try_to_see_if_the/
+L2a,lyft,nyc5,destination,show,2022-11,2,2024-10-17,1,2023-10-27,0,2022-08-20,2023-10-27,TRUE,/r/lyftdrivers/comments/1g5l5os/cant_see_trip_details_in_nyc/,/r/lyftdrivers/comments/17hu81c/maybe_a_cheat_code/
+U7,uber,nyc_suburb+nj,direction,hide,2025-01,3,2023-04-20,8,2023-12-11,5,2023-04-20,2025-01-09,FALSE,/r/uberdrivers/comments/12t7m1e/starting_to_get_trips_with_no_destination_time/,/r/uberdrivers/comments/18fwr35/just_wanna_vent_nj_market/
+L2b,lyft,nyc5,destination,hide,2024-07,0,NA,4,2022-08-20,1,NA,2024-07-02,FALSE,NA,/r/lyftdrivers/comments/wtmu5r/my_first_week_ever_driving_lyft_nyc_i_do_wish_i/
+L4,lyft,any,surge_multiplier,hide,2019-01,7,2026-09-10,2,2021-05-09,0,NA,2021-05-09,TRUE,/r/lyftdrivers/comments/1wcjjx6/what_was_i_drunk/,/r/lyftdrivers/comments/n8l7u8/i_make_more_by_turning_down_lyft_rides/

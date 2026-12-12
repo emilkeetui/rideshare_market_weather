@@ -6,7 +6,16 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/protect-raw-data.py"
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" \"Z:/ek559/fhv_extreme_weather/.claude/hooks/protect-raw-data.py\""
+          }
+        ]
+      },
+      {
+        "matcher": "Read|Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" \"Z:/ek559/fhv_extreme_weather/.claude/hooks/read-guard.py\""
           }
         ]
       }
@@ -17,7 +26,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/verify-reminder.py"
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" \"Z:/ek559/fhv_extreme_weather/.claude/hooks/verify-reminder.py\""
           }
         ]
       }
@@ -27,7 +36,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/log-reminder.py"
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" \"Z:/ek559/fhv_extreme_weather/.claude/hooks/log-reminder.py\""
           }
         ]
       }
@@ -37,7 +46,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" .claude/hooks/pre-compact.py"
+            "command": "\"Z:/ek559/nys_algal_bloom/NYS algal bloom/code2/Scripts/python.exe\" \"Z:/ek559/fhv_extreme_weather/.claude/hooks/pre-compact.py\""
           }
         ]
       }
@@ -47,7 +56,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash .claude/hooks/notify.sh"
+            "command": "bash \"Z:/ek559/fhv_extreme_weather/.claude/hooks/notify.sh\""
           }
         ]
       }

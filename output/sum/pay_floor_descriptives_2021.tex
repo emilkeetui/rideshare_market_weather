@@ -1,0 +1,31 @@
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\begin{adjustbox}{max width=\linewidth}}{}
+\fi
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Platform, state & Trips & Dates & Driver share & Pay/floor (geo.) & At floor & Below floor & Resid. pay (\$) & Resid. fare (\$) \\
+\midrule
+Lyft dry & 9,949,033 & 92 & 0.742 & 1.155 & 0.620 & 0.000 & 0.17 & 0.19 \\
+Lyft other & 2,409,915 & 66 & 0.736 & 1.204 & 0.578 & 0.000 & 0.56 & 0.92 \\
+Lyft cur\_heavy & 14,918 & 10 & 0.714 & 1.303 & 0.467 & 0.000 & 1.79 & 4.89 \\
+Lyft r6\_heavy & 39,797 & 10 & 0.606 & 1.446 & 0.309 & 0.000 & 3.44 & 12.36 \\
+Lyft both\_heavy & 6,722 &  3 & 0.534 & 1.507 & 0.204 & 0.000 & 3.52 & 17.02 \\
+Lyft ida\_during (any state) & 49,472 &  2 & 0.723 & 1.420 & 0.268 & 0.000 & 3.02 & 8.42 \\
+Uber dry & 24,662,258 & 92 & 0.883 & 1.355 & 0.164 & 0.000 & 0.65 & 0.42 \\
+Uber other & 5,818,855 & 66 & 0.879 & 1.433 & 0.148 & 0.000 & 1.12 & 1.37 \\
+Uber cur\_heavy & 39,355 & 10 & 0.986 & 2.445 & 0.035 & 0.001 & 10.33 & 11.67 \\
+Uber r6\_heavy & 106,500 & 10 & 0.822 & 2.128 & 0.029 & 0.001 & 9.62 & 16.94 \\
+Uber both\_heavy & 23,103 &  3 & 0.898 & 2.860 & 0.002 & 0.001 & 13.26 & 19.75 \\
+Uber ida\_during (any state) & 165,608 &  2 & 0.956 & 2.141 & 0.052 & 0.001 & 9.43 & 11.52 \\
+Via dry & 76,884 & 92 & 0.712 & 1.030 & 0.329 & 0.191 & 0.04 & 0.09 \\
+Via other & 16,971 & 60 & 0.663 & 1.069 & 0.289 & 0.178 & 0.49 & 2.57 \\
+Via cur\_heavy & 124 &  4 & 0.541 & 1.418 & 0.081 & 0.032 & 3.48 & 11.10 \\
+Via r6\_heavy & 310 &  6 & 0.633 & 1.183 & 0.236 & 0.126 & 2.53 & 5.75 \\
+Via both\_heavy & 90 &  4 & 0.579 & 1.417 & 0.101 & 0.034 & 3.69 & 10.80 \\
+Via ida\_during (any state) & 473 &  2 & 0.584 & 1.346 & 0.133 & 0.053 & 2.74 & 8.85 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize Notes: descriptive, not causal. Months: 7,8,9 of 2021. Pay/floor is the geometric mean of driver pay over the TLC per-trip floor; at/below floor shares are over floor-eligible trips (in-city, not shared, not wheelchair-accessible; the floor uses \$1.1038 per mile and \$0.5021 per minute, derived for 2021). Resid. = trip minus its dry-hour prediction by platform. States are mutually exclusive: both\_heavy = current hour at least 25 mm and previous 6 h at least 50 mm; cur\_heavy = current hour at least 25 mm; r6\_heavy = previous 6 h at least 50 mm; dry = both below 0.1 mm; other = the rest. Via is descriptive only.}
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\end{adjustbox}}{}
+\fi

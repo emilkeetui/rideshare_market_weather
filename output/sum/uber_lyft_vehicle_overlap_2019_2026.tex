@@ -1,0 +1,21 @@
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\begin{adjustbox}{max width=\linewidth}}{}
+\fi
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Year & Months & Uber veh. & Lyft veh. & All HV veh. & On both & Share of U$\cup$L & Share of Uber & Share of Lyft \\
+\midrule
+2019 & 11 & 75,226 & 49,742 & 84,025 & 40,943--49,290 & 0.49--0.65 & 0.54--0.65 & 0.82--0.99 \\
+2020 & 12 & 43,604 & 29,583 & 50,639 & 22,547--25,339 & 0.44--0.52 & 0.51--0.58 & 0.76--0.85 \\
+2021 & 12 & 50,694 & 38,351 & 58,242 & 30,804--32,544 & 0.52--0.58 & 0.60--0.64 & 0.80--0.85 \\
+2022 & 12 & 63,882 & 48,745 & 71,167 & 41,460 & 0.58 & 0.65 & 0.85 \\
+2023 & 12 & 69,784 & 55,782 & 77,832 & 47,733 & 0.61 & 0.68 & 0.86 \\
+2024 & 12 & 74,353 & 58,092 & 82,574 & 49,871 & 0.60 & 0.67 & 0.86 \\
+2025 & 12 & 73,210 & 54,748 & 81,581 & 46,376 & 0.57 & 0.63 & 0.85 \\
+2026 & 4 & 76,440 & 53,908 & 83,921 & 46,427 & 0.55 & 0.61 & 0.86 \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\linewidth}{\footnotesize Notes: descriptive. Unit is vehicles, not drivers: company counts are unique vehicles dispatched in the month (TLC FHV Base Aggregate Report, NYC Open Data 2v9c-2k7f); All HV veh.\ is unique vehicles in the High Volume class (TLC Industry Indicators, v6kb-cqej); both accessed 2026-10-02. Industry unique drivers per vehicle averages 1.021. Entries are annual means of monthly values. On both $= |U \cap L|$ by inclusion--exclusion: with $E = U + L + V + J - T$, $\max(0, E - V - J) \le |U \cap L| \le \min(E, U, L)$; ranges are these bounds while Via (to 2021-10) or Juno (to 2019-11) operate, single values are exact. Shares: of the Uber$\cup$Lyft fleet, of Uber's fleet, of Lyft's fleet. Months excluded because company-summed trips differ from industry trips by more than 2\%: 2019-01, 2026-05 (all other months agree within 0.6\%). 2026 covers January--April. Monthly shares understate the share of vehicles ever on both apps over a longer horizon, which these aggregates do not identify.}
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\end{adjustbox}}{}
+\fi

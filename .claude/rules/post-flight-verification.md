@@ -1,3 +1,11 @@
+---
+paths:
+  - "lit/**"
+  - "main.tex"
+  - "docs/proposal/**"
+  - "**/*.bib"
+---
+
 # Post-Flight Verification (Chain-of-Verification / CoVe)
 
 **For outputs with high fabrication risk — literature reviews above all — verify claims
