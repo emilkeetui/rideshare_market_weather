@@ -80,3 +80,42 @@ Resume by reading CLAUDE.md + most recent plan + `git log --oneline -5`.
 - 2026-12-07: drew spot-check sample (seed 20261207; 10 relevant text posts, 5 relevant image files, main coder) -> docs/reddit_display_spotcheck.csv (31 code lines, 15 items) with blank my_* columns for the user's own assessment. Script: session scratchpad draw_spotcheck.py.
 - 2026-12-07: user spot-checked text items and gave image takeaways in chat; recorded in docs/reddit_display_spotcheck.csv my_* columns. I01, I02 (rate_card), I05 consistent with coder. I03: user reads a post-trip earnings screen, coder coded a reservation request card -> 4 rows marked wrong_feature (unresolved disagreement). I04 not assessed.
 - 2026-12-07: user revised I03 (pre-trip estimate; pay and trip length/time shown, no destination) -> upfront and trip length correct, destination wrong_status (not_shown; coder inferred it from map pins). I04 rate_card correct (distance/time/wait breakdown). Spot-check: 23 correct, 1 wrong (I03 destination), 7 not assessed.
+
+## 2026-12-11: positive control decision
+- User accepted the count-based positive control as passed. Non-NYC posts that say upfront pay became shown appear only from 2022 (Uber 1 in Q1, 6 in Q3; Lyft 2 in Q3, 8 in Q4). The share figure is uninformative because the pre-2022 baseline has 2 posts.
+- Caveat for the write-up: the Lyft rise starts in 2022-Q3, before the claimed Oct 2022 date. Report it; do not adjust the claim date to fit.
+- Open: user questioned why non-NYC rides are needed at all. Proposed NYC-only verdicts (drop U6/L3; word NYC absence verdicts as "no NYC evidence found"). Not yet decided.
+- Next: Opus re-check of the 69 items in output/sum/reddit_display_opus_review.csv.
+- 2026-12-11: user chose verdicts over all locations (not NYC-only).
+- 2026-12-11: Opus pre-review of the 69 review rows done: viewed all 32 screenshots, read all 51 posts. Calls in docs/reddit_display_prereview_calls.csv: agree 38, artefact_of_rule 16, not_relevant 7 (delivery/out of scope), wrong_feature 4, duplicate 3, unclear 1.
+  - Every G2 "contradiction" is about bonuses not being offered (availability), not about the app not showing them. U2/U1c/U1d contras are a delivery offer (ugofj0) and the 45+ min long-trip flag (12d0m4x). U8 contras (1g1kkll, 1kgsuve) concern ordinary requests and support U1d. U5 contras are all launch-day lag. U6 contras are pre-July 2022.
+  - L4 rows (abg91h, e8c3k3) say "surge" with no % vs $ info: cannot test L4.
+  - New finding: Lyft help screen (1dtikad_0) dates the NYC 85% acceptance gate for trip details to 1 Jul 2024, earlier than L2c's "about Oct 2024".
+  - 1meu2hy/1meu2n2 have byte-identical images (cross-post); 1runxr5/1runxuj are duplicate posts.
+- Review page for the user: scratchpad reddit_review.html (built by scratchpad make_review_page.py); decisions export to docs/reddit_display_review_decisions.csv.
+- 2026-12-11: user review saved to docs/reddit_display_review_decisions.csv: 69/69 decided; 68 accept my call, 1 other.
+  - Row 2 (e252x5, unclear): accepted; note "appears to be NYC". Treat as unclear (geo nyc5 confirmed), not counted for U1c.
+  - Row 29 (12d0m4x pickup_eta): "other"; note: card also shows trip length, pickup location and distance to pickup. pickup_eta stays shown; trip length is already row 28.
+- 2026-12-11: reddit_display_timeline.r now applies the review decisions (section 0): drops 24 rows incl. 6 whole posts (deliveries, duplicates), 1 status fix (U2 long-trip flag), 5 confidence fixes. Rule changes: U5 contra counts only from 2025-11-06, U6 only from 2022-08-01; U8 excludes 1g1kkll, 1kgsuve. Review list output frozen (not overwritten).
+- New outputs: output/sum/reddit_display_claims.csv/.tex (verdicts; tex compiles clean in scratchpad test), output/sum/reddit_display_change_dates.csv. Script exit 0; all 10 outputs non-empty.
+- Verdicts: supported U1a U1b U1c U1d U3 U4a U5 U6 L2c L3 L4 G2; silent U2 U7 L1 L2a L2b L2d G1a; descriptive U4b U8 U9 L2e G1b. No claim has a contradicting post; 0 unreviewed contradicting rows.
+- Caveats: L2a is silent because its rule counts only "shown" (17hu81c "became_shown" not counted); L4 supported on 2 posts, not NYC-specific. Change dating: new-state posts before the claimed month (U5 5, U7 5, U6 2, L3 2, L2b 1) are unreviewed.
+- 2026-12-11 (user): L2a now counts became_shown as consistent. Result: 1 consistent post (17hu81c), still silent (rule needs 2).
+- 2026-12-11: checked the 15 early "new state" posts from the change dating (4 screenshots viewed) -> docs/reddit_display_early_post_checks.csv.
+  - U5: 3 of 5 are reservations (fare shown on reservations before Nov 2025), 1 delivery, 1 unclear. No early ordinary-request upfront pay in the suburbs.
+  - U6: both are California 2020-21 cross-country requests with earnings ranges (California showed ranges before the national rollout).
+  - L3: both genuine: Lyft upfront pay in Detroit and SoCal by mid-Aug 2022, before the claimed Oct 2022.
+  - U7: 2 genuine earlier reports of direction disappearing for Gold/Diamond (suburbs May 2024, NJ Sep 2024); 3 are tier/acceptance gates.
+  - L2b: wtmu5r is the pre-Nov-2022 'not shown' state the doc describes, not an early removal.
+
+---
+**[COMPACTION NOTE — 2026-12-12T04:02:51Z]**  
+Auto-compact triggered. Active plan: `wild-bouncing-hamming-of-30f42d05-08f1-4b12-b41c-a338ba2b7b19.md`.  
+Resume by reading CLAUDE.md + most recent plan + `git log --oneline -5`.
+---
+- 2026-12-11: Claude Doc EhPNrPeNJWt5Zh6VP9LWx3 edited directly (user: "edit directly"), rev 36 -> 53.
+  Timeline table: added "Reddit verdict (Dec 2026)" column; dates fixed (Uber direction drop May 2024 - Feb 2025;
+  Lyft 85% gate 1 Jul 2024, row moved; Lyft upfront pay Aug-Nov 2022); 3 new rows (NYC receipts show rider fare
+  and fee; Uber NYC +$ surge; suburban reservations showed fare). "Shown before accepting" table: pickup cell adds
+  12d0m4x; Lyft 85% date; rider-pays row notes receipts after trip. Surge paragraph adds Apr 2022 screenshots;
+  Gaps "NYC receipts" marked filled; note on the verdict rule under the timeline table. All links checked.

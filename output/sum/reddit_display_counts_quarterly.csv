@@ -3,7 +3,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2019-Q1,lyft,other_us,rate_card,shown,0,3
 2019-Q1,lyft,other_us,rider_fare_after,shown,1,0
 2019-Q1,lyft,suburb_nj,bonus_quest_streak,shown,0,1
-2019-Q1,lyft,suburb_nj,surge_multiplier,shown,0,1
 2019-Q1,uber,excluded_non_us_unknown,pickup_eta,shown,0,1
 2019-Q1,uber,excluded_non_us_unknown,surge_on_request,shown,0,1
 2019-Q1,uber,excluded_non_us_unknown,surge_plus_dollar,shown,0,1
@@ -27,14 +26,12 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2019-Q3,uber,nyc5,rider_rating,shown,0,1
 2019-Q3,uber,suburb_nj,rate_card,shown,1,0
 2019-Q4,lyft,excluded_non_us_unknown,rider_fare_after,shown_if_gated,0,1
-2019-Q4,lyft,nyc5,surge_multiplier,shown,0,1
 2019-Q4,lyft,other_us,rate_card,shown,0,1
 2019-Q4,lyft,suburb_nj,destination,not_shown,0,1
 2019-Q4,lyft,suburb_nj,trip_length_time,shown,0,1
 2019-Q4,uber,excluded_non_us_unknown,rider_rating,shown,0,1
 2019-Q4,uber,excluded_non_us_unknown,surge_plus_dollar,shown,0,1
 2019-Q4,uber,excluded_non_us_unknown,upfront_total_pay,not_shown,0,1
-2019-Q4,uber,nyc5,destination,became_hidden,0,1
 2019-Q4,uber,other_us,destination,shown,0,1
 2019-Q4,uber,other_us,pickup_eta,shown,0,1
 2019-Q4,uber,other_us,rider_rating,shown,0,1
@@ -42,7 +39,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2019-Q4,uber,other_us,trip_length_time,shown,0,1
 2020-Q1,lyft,excluded_non_us_unknown,destination,not_shown,0,1
 2020-Q1,uber,excluded_non_us_unknown,rider_fare_after,not_shown,0,1
-2020-Q1,uber,nyc5,destination,became_hidden,0,1
 2020-Q1,uber,nyc5,surge_multiplier,became_hidden,0,1
 2020-Q2,lyft,other_us,rate_card,shown,0,2
 2020-Q2,uber,nyc5,surge_multiplier,shown,0,1
@@ -62,10 +58,8 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2020-Q4,uber,excluded_non_us_unknown,trip_length_time,not_shown,0,1
 2020-Q4,uber,excluded_non_us_unknown,trip_length_time,shown_if_gated,0,1
 2020-Q4,uber,excluded_non_us_unknown,upfront_total_pay,shown,0,1
-2020-Q4,uber,nyc5,bonus_quest_streak,became_hidden,0,1
 2020-Q4,uber,suburb_nj,surge_plus_dollar,shown,1,0
 2021-Q1,lyft,other_us,rate_card,shown,0,1
-2021-Q1,lyft,suburb_nj,bonus_quest_streak,not_shown,0,1
 2021-Q1,uber,excluded_non_us_unknown,bonus_quest_streak,shown,0,2
 2021-Q1,uber,excluded_non_us_unknown,pickup_eta,shown_if_gated,0,1
 2021-Q1,uber,excluded_non_us_unknown,trip_length_time,shown_if_gated,0,1
@@ -122,7 +116,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2021-Q4,uber,excluded_non_us_unknown,trip_length_time,shown,0,1
 2021-Q4,uber,nyc5,rider_rating,shown,0,1
 2021-Q4,uber,nyc5,surge_multiplier,mentioned_unclear,0,1
-2021-Q4,uber,suburb_nj,bonus_quest_streak,not_shown,0,2
 2021-Q4,uber,suburb_nj,direction,shown,0,1
 2022-Q1,lyft,other_us,bonus_quest_streak,shown,0,1
 2022-Q1,lyft,other_us,rate_card,shown,0,1
@@ -158,12 +151,9 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2022-Q2,uber,excluded_non_us_unknown,rider_rating,shown,0,2
 2022-Q2,uber,excluded_non_us_unknown,upfront_total_pay,not_shown,0,1
 2022-Q2,uber,excluded_non_us_unknown,upfront_total_pay,shown,0,1
-2022-Q2,uber,nyc5,destination,shown,1,0
 2022-Q2,uber,nyc5,rate_card,shown,1,0
 2022-Q2,uber,nyc5,surge_multiplier,shown,1,0
 2022-Q2,uber,nyc5,surge_plus_dollar,shown,3,0
-2022-Q2,uber,nyc5,trip_length_time,shown,1,0
-2022-Q2,uber,nyc5,upfront_total_pay,shown,1,0
 2022-Q2,uber,other_us,acceptance_gate,shown_if_gated,0,1
 2022-Q2,uber,other_us,bonus_quest_streak,shown,1,0
 2022-Q2,uber,other_us,destination,not_shown,1,0
@@ -252,7 +242,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2022-Q4,lyft,suburb_nj,trip_length_time,shown,1,0
 2022-Q4,lyft,suburb_nj,upfront_total_pay,shown,1,0
 2022-Q4,uber,excluded_non_us_unknown,acceptance_gate,shown_if_gated,0,1
-2022-Q4,uber,excluded_non_us_unknown,bonus_quest_streak,not_shown,0,1
 2022-Q4,uber,excluded_non_us_unknown,destination,not_shown,0,3
 2022-Q4,uber,excluded_non_us_unknown,destination,shown,0,1
 2022-Q4,uber,excluded_non_us_unknown,destination,shown_if_gated,0,2
@@ -325,7 +314,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2023-Q1,uber,nyc5,rate_card,shown,1,0
 2023-Q1,uber,nyc5,surge_plus_dollar,shown,1,0
 2023-Q1,uber,nyc5,trip_length_time,not_shown,0,1
-2023-Q1,uber,nyc5,upfront_total_pay,shown,0,1
 2023-Q1,uber,other_us,rate_card,shown,0,1
 2023-Q1,uber,other_us,surge_plus_dollar,shown,0,1
 2023-Q1,uber,other_us,trip_length_time,shown,0,1
@@ -376,13 +364,12 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2023-Q2,uber,excluded_non_us_unknown,trip_radar,shown,1,12
 2023-Q2,uber,excluded_non_us_unknown,upfront_total_pay,not_shown,0,10
 2023-Q2,uber,excluded_non_us_unknown,upfront_total_pay,shown,2,11
-2023-Q2,uber,nyc5,bonus_quest_streak,shown,1,0
 2023-Q2,uber,nyc5,pickup_eta,shown,1,0
 2023-Q2,uber,nyc5,rate_card,shown,1,0
 2023-Q2,uber,nyc5,rider_fare_after,shown,2,2
 2023-Q2,uber,nyc5,rider_rating,shown,1,0
 2023-Q2,uber,nyc5,surge_plus_dollar,shown,1,0
-2023-Q2,uber,nyc5,trip_length_time,shown,1,0
+2023-Q2,uber,nyc5,trip_length_time,shown_if_gated,1,0
 2023-Q2,uber,other_us,acceptance_gate,shown_if_gated,0,1
 2023-Q2,uber,other_us,destination,shown,0,1
 2023-Q2,uber,other_us,rate_card,shown,0,1
@@ -449,7 +436,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2023-Q3,uber,other_us,trip_length_time,not_shown,0,1
 2023-Q3,uber,other_us,upfront_total_pay,shown,0,1
 2023-Q3,uber,suburb_nj,acceptance_gate,shown_if_gated,0,1
-2023-Q3,uber,suburb_nj,bonus_quest_streak,not_shown,0,1
 2023-Q3,uber,suburb_nj,destination,not_shown,0,1
 2023-Q3,uber,suburb_nj,surge_plus_dollar,shown,1,0
 2023-Q3,uber,suburb_nj,trip_length_time,shown,0,1
@@ -569,7 +555,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2024-Q1,uber,excluded_non_us_unknown,upfront_total_pay,shown,0,11
 2024-Q1,uber,nyc5,rate_card,shown,0,1
 2024-Q1,uber,other_us,acceptance_gate,shown_if_gated,0,2
-2024-Q1,uber,other_us,bonus_quest_streak,not_shown,0,1
 2024-Q1,uber,other_us,bonus_quest_streak,shown,0,2
 2024-Q1,uber,other_us,destination,not_shown,0,2
 2024-Q1,uber,other_us,destination,shown,1,0
@@ -901,7 +886,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2025-Q1,uber,other_us,upfront_total_pay,shown,3,5
 2025-Q1,uber,other_us,upfront_total_pay,shown_if_gated,0,1
 2025-Q1,uber,suburb_nj,acceptance_gate,shown_if_gated,0,1
-2025-Q1,uber,suburb_nj,bonus_quest_streak,not_shown,0,1
 2025-Q1,uber,suburb_nj,destination,not_shown,2,3
 2025-Q1,uber,suburb_nj,destination,shown,1,0
 2025-Q1,uber,suburb_nj,direction,became_hidden,0,1
@@ -1030,7 +1014,7 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2025-Q3,uber,excluded_non_us_unknown,upfront_total_pay,became_shown,0,1
 2025-Q3,uber,excluded_non_us_unknown,upfront_total_pay,shown,0,12
 2025-Q3,uber,nyc5,destination,not_shown,0,1
-2025-Q3,uber,nyc5,rate_card,shown,2,1
+2025-Q3,uber,nyc5,rate_card,shown,1,1
 2025-Q3,uber,other_us,bonus_quest_streak,shown,0,1
 2025-Q3,uber,other_us,destination,shown,1,1
 2025-Q3,uber,other_us,rate_card,mentioned_unclear,0,1
@@ -1078,7 +1062,6 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2025-Q4,lyft,suburb_nj,trip_length_time,shown,2,0
 2025-Q4,lyft,suburb_nj,upfront_total_pay,shown,2,0
 2025-Q4,uber,excluded_non_us_unknown,acceptance_gate,shown_if_gated,0,1
-2025-Q4,uber,excluded_non_us_unknown,bonus_quest_streak,not_shown,0,1
 2025-Q4,uber,excluded_non_us_unknown,bonus_quest_streak,shown,0,2
 2025-Q4,uber,excluded_non_us_unknown,destination,became_shown,0,1
 2025-Q4,uber,excluded_non_us_unknown,destination,not_shown,0,4
@@ -1139,18 +1122,17 @@ quarter,platform,geo_grp,feature,status,n_posts_image,n_posts_text
 2026-Q1,lyft,excluded_non_us_unknown,upfront_total_pay,became_hidden,0,1
 2026-Q1,lyft,excluded_non_us_unknown,upfront_total_pay,not_shown,0,1
 2026-Q1,lyft,excluded_non_us_unknown,upfront_total_pay,shown,0,2
-2026-Q1,lyft,other_us,bonus_quest_streak,not_shown,0,2
 2026-Q1,lyft,other_us,bonus_quest_streak,shown,0,1
 2026-Q1,lyft,other_us,destination,shown,1,0
 2026-Q1,lyft,other_us,rate_card,shown,0,1
-2026-Q1,lyft,other_us,rider_fare_after,shown,0,3
+2026-Q1,lyft,other_us,rider_fare_after,shown,0,2
 2026-Q1,lyft,other_us,rider_fare_before,not_shown,1,0
 2026-Q1,lyft,other_us,rider_name,shown,1,0
 2026-Q1,lyft,other_us,rider_rating,shown,1,0
 2026-Q1,lyft,other_us,surge_multiplier,shown,0,1
 2026-Q1,lyft,other_us,surge_plus_dollar,shown,1,0
 2026-Q1,lyft,other_us,trip_length_time,shown,1,0
-2026-Q1,lyft,other_us,upfront_total_pay,shown,1,6
+2026-Q1,lyft,other_us,upfront_total_pay,shown,1,5
 2026-Q1,lyft,suburb_nj,bonus_quest_streak,shown,1,0
 2026-Q1,lyft,suburb_nj,destination,shown,1,0
 2026-Q1,lyft,suburb_nj,pickup_eta,shown,1,0

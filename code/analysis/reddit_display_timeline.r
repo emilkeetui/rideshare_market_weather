@@ -2,14 +2,17 @@
 # Script: reddit_display_timeline.r
 # Purpose: Tabulate hand-coded Reddit posts/screenshots on what NYC-area Uber and
 #          Lyft drivers saw in the app; test the dated claims in
-#          docs/reddit_display_claims.csv (PROVISIONAL rule-based labels only).
+#          docs/reddit_display_claims.csv, after applying the hand review of flagged rows.
 # Inputs: clean_data/reddit_display_codes.parquet
 #         docs/reddit_display_claims.csv
+#         docs/reddit_display_review_decisions.csv (user review of flagged rows)
 # Outputs: output/sum/reddit_display_counts_quarterly.csv
 #          output/fig/reddit_upfront_by_geo.png
 #          output/fig/reddit_destination_lyft_nyc.png
 #          output/fig/reddit_surge_display.png
 #          output/sum/reddit_display_claim_evidence.csv
+#          output/sum/reddit_display_claims.csv, .tex (verdict table)
+#          output/sum/reddit_display_change_dates.csv
 #          output/sum/reddit_display_recode_agreement.csv
 #          output/sum/reddit_display_opus_review.csv
 # Notes:  created_local is America/New_York (written by build_reddit_display_codes.py).
@@ -20,7 +23,7 @@
 #         restricted to screen in (request_card, unknown) or feature == trip_radar,
 #         and trip_type != delivery. Other features (rate card, surge, receipt fare,
 #         bonus) are not screen-restricted; deliveries are dropped everywhere.
-# Author: EK  Date: 2026-12-06
+# Author: EK  Date: 2026-12-06; review decisions and verdicts added 2026-12-11
 # ============================================================
 
 suppressPackageStartupMessages({
@@ -35,6 +38,9 @@ out_files <- c(
   fig_dest = "output/fig/reddit_destination_lyft_nyc.png",
   fig_surge = "output/fig/reddit_surge_display.png",
   claims = "output/sum/reddit_display_claim_evidence.csv",
+  verdict_csv = "output/sum/reddit_display_claims.csv",
+  verdict_tex = "output/sum/reddit_display_claims.tex",
+  dates = "output/sum/reddit_display_change_dates.csv",
   recode = "output/sum/reddit_display_recode_agreement.csv",
   review = "output/sum/reddit_display_opus_review.csv"
 )
@@ -72,6 +78,47 @@ prep <- function(x) {
 
 main <- prep(filter(raw, coder == "main"))
 cat("Analysis rows (main coder):", nrow(main), " posts:", n_distinct(main$post_id), "\n")
+
+# ---- 0. Apply the review decisions (2026-12-11) ---------------------------
+# docs/reddit_display_review_decisions.csv: the user's decision on each of the 69
+# flagged rows, after an Opus pre-review (docs/reddit_display_prereview_calls.csv).
+# decision == "accept" applies my_call; "keep"/"other" leave the coder's code.
+# Rows are matched on post_id + image_file + feature + coder status.
+dec <- read_csv("docs/reddit_display_review_decisions.csv", show_col_types = FALSE,
+                col_types = cols(.default = col_character()))
+stopifnot(nrow(dec) == 69, all(!is.na(dec$decision)))
+dec <- dec |> mutate(action = if_else(decision == "accept", my_call, "none"))
+row_key <- function(p, i, f, s) paste(p, coalesce(i, ""), f, s, sep = "|")
+main <- main |> mutate(rkey = row_key(post_id, image_file, feature, status))
+dec <- dec |> mutate(rkey = row_key(post_id, image_file, feature, coder_status))
+unmatched <- setdiff(dec$rkey, main$rkey)
+if (length(unmatched)) stop("Decision rows not found in analysis rows: ", paste(unmatched, collapse = ", "))
+
+# Whole posts out: deliveries (all screens of the post are deliveries) and duplicate posts.
+drop_posts <- dec |>
+  filter(action == "duplicate" | (action == "not_relevant" & grepl("delivery", my_corrected))) |>
+  pull(post_id) |> unique()
+# Single rows out: unclear, wrong feature, out of scope, and bonus rows that report
+# bonuses not being offered (availability), which says nothing about what the app shows.
+drop_rows <- dec |>
+  filter(action %in% c("unclear", "wrong_feature", "not_relevant") |
+           (action == "artefact_of_rule" & feature == "bonus_quest_streak")) |>
+  pull(rkey)
+# Status fix: a 45+ min long-trip flag is what U2 says non-gated drivers see.
+fix_status <- dec |> filter(action == "artefact_of_rule", grepl("^status = ", my_corrected)) |>
+  transmute(rkey, new_status = sub("^status = (\\w+).*", "\\1", my_corrected))
+fix_conf <- dec |> filter(action == "agree", grepl("^confidence = ", my_corrected)) |>
+  transmute(rkey, new_conf = sub("^confidence = (\\w+).*", "\\1", my_corrected))
+
+n0 <- nrow(main)
+main <- main |>
+  filter(!post_id %in% drop_posts, !rkey %in% drop_rows) |>
+  left_join(fix_status, by = "rkey") |> left_join(fix_conf, by = "rkey") |>
+  mutate(status = coalesce(new_status, status), confidence = coalesce(new_conf, confidence)) |>
+  select(-new_status, -new_conf)
+cat("Review decisions: dropped", n0 - nrow(main), "rows (", length(drop_posts), "whole posts );",
+    nrow(fix_status), "status fixes;", nrow(fix_conf), "confidence fixes\n")
+reviewed_keys <- dec$rkey
 
 # ---- 1. Quarterly counts -------------------------------------------------
 counts <- main |>
@@ -158,7 +205,10 @@ p_surge <- ggplot(surge, aes(factor(year), n, fill = feature)) +
   theme_minimal()
 ggsave(out_files["fig_surge"], p_surge, width = 9, height = 6, dpi = 150)
 
-# ---- 5. Claim evidence (PROVISIONAL labels) --------------------------------
+# ---- 5. Claim evidence and verdicts (after review) -------------------------
+# Verdict rule (plan step 6): supported = >=2 consistent posts, none against;
+# contradicted = >=2 against, none consistent; mixed = both; silent = <2 relevant posts.
+# Every contradicting row should have been reviewed; unreviewed ones are counted.
 claims <- read_csv("docs/reddit_display_claims.csv", show_col_types = FALSE)
 
 # One block per claim: platform(s), geo(s) (NULL = any), consistent/contradicting statuses,
@@ -173,13 +223,19 @@ spec <- list(
   U3  = list(p = "uber", g = "nyc5", cons = "shown", contra = "not_shown"),
   U4a = list(p = "uber", g = "nyc5", cons = sh, contra = "not_shown"),
   U4b = list(p = "uber", g = "nyc5", cons = sh, contra = "not_shown", mode = "descriptive"),
-  U5  = list(p = "uber", g = "nyc_suburb", cons = sh, contra = "not_shown"),
-  U6  = list(p = "uber", g = "other_us", cons = sh, contra = "not_shown"),
+  # U5/U6: rollout claims. "Not yet" posts during the rollout are not against the claim
+  # (review: U5 contras all on launch day 2025-11-05; U6 contras from non-pilot cities
+  # before the Jul 2022 national rollout). contra_from = first date a not_shown post counts.
+  U5  = list(p = "uber", g = "nyc_suburb", cons = sh, contra = "not_shown", contra_from = "2025-11-06"),
+  U6  = list(p = "uber", g = "other_us", cons = sh, contra = "not_shown", contra_from = "2022-08-01"),
   U7  = list(p = "uber", g = c("nyc_suburb", "nj"), cons = "became_hidden", contra = "shown"),
-  U8  = list(p = "uber", g = "nyc5", cons = sh, contra = "not_shown", mode = "descriptive"),
+  # U8 is about reservations; these two posts describe ordinary requests (review rows 50, 55).
+  U8  = list(p = "uber", g = "nyc5", cons = sh, contra = "not_shown", mode = "descriptive",
+             excl = c("1g1kkll", "1kgsuve")),
   U9  = list(p = "uber", g = NULL, cons = c("shown_if_gated"), contra = character(0), mode = "descriptive"),
   L1  = list(p = "lyft", g = "nyc5", cons = "not_shown", contra = sh),
-  L2a = list(p = "lyft", g = "nyc5", cons = "shown", contra = "not_shown"),
+  # L2a: a post reporting the destination newly appeared also shows it was shown (user, 2026-12-11).
+  L2a = list(p = "lyft", g = "nyc5", cons = sh, contra = "not_shown"),
   L2b = list(p = "lyft", g = "nyc5", cons = "became_hidden", contra = "shown", widen = TRUE),
   L2c = list(p = "lyft", g = "nyc5", cons = "shown_if_gated", contra = "not_shown"),
   L2d = list(p = "lyft", g = "nyc5", cons = "shown", contra = "not_shown"),
@@ -201,8 +257,10 @@ rows_for_claim <- function(cl, s) {
   x <- main |>
     filter(feature == cl$feature, platform %in% s$p, post_date >= from, post_date <= to)
   if (!is.null(s$g)) x <- filter(x, geo %in% s$g)
+  if (!is.null(s$excl)) x <- filter(x, !post_id %in% s$excl)
+  cf <- if (is.null(s$contra_from)) as.Date("1900-01-01") else as.Date(s$contra_from)
   x |> mutate(side = case_when(status %in% s$cons ~ "consistent",
-                               status %in% s$contra ~ "contradicting",
+                               status %in% s$contra & post_date >= cf ~ "contradicting",
                                TRUE ~ "other"))
 }
 
@@ -236,14 +294,107 @@ for (i in seq_len(nrow(claims))) {
     first_contradicting = rng(contra)[1], last_contradicting = rng(contra)[2],
     permalinks_consistent = fmt_links(arrange(cons, post_date)),
     permalinks_contradicting = fmt_links(arrange(contra, post_date)),
-    label_provisional = label)
+    n_contradicting_unreviewed = n_distinct(contra$post_id[!contra$rkey %in% reviewed_keys]),
+    verdict = label)
   if (nrow(contra)) evid_rows[[length(evid_rows) + 1]] <-
     mutate(contra, review_reason = paste0("contradicts_", cl$claim_id))
 }
 claim_evidence <- bind_rows(claim_rows)
 write_csv(claim_evidence, out_files["claims"])
-cat("\nPROVISIONAL claim labels:\n")
-print(as.data.frame(select(claim_evidence, claim_id, n_consistent, n_contradicting, label_provisional)))
+cat("\nClaim verdicts (after review):\n")
+print(as.data.frame(select(claim_evidence, claim_id, n_consistent, n_contradicting,
+                           n_contradicting_unreviewed, verdict)))
+
+# ---- 5b. Verdict table (csv + tex) -----------------------------------------
+# Review notes: facts established in the 2026-12-11 review of the flagged rows.
+review_notes <- c(
+  U2  = "45+ min long-trip flags recoded as consistent",
+  U5  = "Launch-day (2025-11-05) 'not yet' posts not counted against",
+  U6  = "Not-shown posts before Aug 2022 (non-pilot cities) not counted against",
+  U8  = "Two posts on ordinary requests moved to U1d",
+  L2c = "Lyft help screen dates the 85% gate to 1 Jul 2024 (post 1dtikad)",
+  L4  = "Two 'surge' posts with no % or $ detail dropped",
+  G1b = "NYC receipts on both apps show rider fare and platform fee",
+  G2  = "Posts saying bonuses were not offered dropped (availability, not display)")
+verdicts <- claims |>
+  select(claim_id, platform, geo, feature, claimed_status, date_from, date_to, claim_text) |>
+  left_join(select(claim_evidence, claim_id, starts_with("n_"), first_consistent, last_consistent,
+                   first_contradicting, last_contradicting, verdict), by = "claim_id") |>
+  mutate(review_note = coalesce(unname(review_notes[claim_id]), ""))
+write_csv(verdicts, out_files["verdict_csv"])
+
+tex_esc <- function(x) {
+  x <- gsub("\\\\", "\\\\textbackslash{}", x)
+  x <- gsub("([&%$#_{}])", "\\\\\\1", x)
+  x <- gsub("~", "\\\\textasciitilde{}", x)
+  gsub(">=", "$\\\\geq$", x)
+}
+span <- function(a, b) ifelse(is.na(a), "--", ifelse(substr(a, 1, 7) == substr(b, 1, 7),
+                              substr(a, 1, 7), paste0(substr(a, 1, 7), " to ", substr(b, 1, 7))))
+tex_rows <- verdicts |>
+  mutate(where = paste(platform, geo, sep = ", "),
+         n_c = sprintf("%d (%d/%d)", n_consistent, n_consistent_image, n_consistent_text),
+         n_x = sprintf("%d (%d/%d)", n_contradicting, n_contradicting_image, n_contradicting_text),
+         dates = paste0(span(first_consistent, last_consistent), " / ",
+                        span(first_contradicting, last_contradicting))) |>
+  transmute(line = paste(tex_esc(claim_id), tex_esc(where), tex_esc(claim_text),
+                         tex_esc(claimed_status), tex_esc(verdict), n_c, n_x, tex_esc(dates),
+                         tex_esc(review_note), sep = " & ")) |>
+  pull(line)
+tex <- c(
+  "\\begin{table}[htbp]",
+  "\\caption{What NYC-area drivers saw in the Uber and Lyft apps: dated claims tested against Reddit posts}",
+  "\\label{tab:reddit_display_claims}",
+  "\\centering\\scriptsize",
+  "\\begin{adjustbox}{max width=\\textwidth}",
+  "\\begin{tabular}{l l p{5.5cm} l l r r l p{4cm}}",
+  "\\hline",
+  "Claim & Where & Claim (from the doc) & Claimed & Verdict & Consistent & Against & Dates (consistent / against) & Review note \\\\",
+  "\\hline",
+  paste0(tex_rows, " \\\\"),
+  "\\hline",
+  "\\end{tabular}",
+  "\\end{adjustbox}",
+  "\\par\\smallskip\\parbox{\\textwidth}{\\scriptsize \\textit{Notes:} Counts are distinct Reddit posts (r/uberdrivers, r/lyftdrivers, 2019--2026), with screenshot/text posts in parentheses. Rows coded relevant with high or medium confidence; deliveries excluded; pre-acceptance features only from request cards or unspecified screens. Every row counted against a claim, and every NYC request-card or receipt screenshot, was re-checked by hand; corrections are in docs/reddit\\_display\\_review\\_decisions.csv. Verdict rule: supported = at least 2 consistent posts and none against; contradicted = at least 2 against and none consistent; mixed = both; silent = fewer than 2 relevant posts; descriptive = no test rule. Reddit is a self-selected sample: counts date and confirm features, they do not measure prevalence.}",
+  "\\end{table}")
+writeLines(tex, out_files["verdict_tex"])
+
+# ---- 5c. Dating the claimed changes ----------------------------------------
+# For each claim about a change, the latest post still in the old state and the earliest
+# post in the new state, over the whole sample, in the claim's platform and location.
+change_spec <- list(
+  U5  = "show", U6 = "show", L3 = "show", L2a = "show",
+  U7  = "hide", L2b = "hide", L4 = "hide")
+old_new <- list(show = list(old = "not_shown", new = c("shown", "became_shown")),
+                hide = list(old = "shown", new = c("not_shown", "became_hidden")))
+change_dates <- bind_rows(lapply(names(change_spec), function(id) {
+  cl <- filter(claims, claim_id == id); s <- spec[[id]]; on <- old_new[[change_spec[[id]]]]
+  x <- main |> filter(feature == cl$feature, platform %in% s$p)
+  if (!is.null(s$g)) x <- filter(x, geo %in% s$g)
+  old <- filter(x, status %in% on$old); new <- filter(x, status %in% on$new)
+  lo <- if (nrow(old)) max(old$post_date) else as.Date(NA)
+  fn <- if (nrow(new)) min(new$post_date) else as.Date(NA)
+  # Bracket: first new-state post on/after the claimed month, and the last old-state
+  # post before it. New-state posts before the claimed month are counted (unreviewed).
+  z <- new$post_date[new$post_date >= month_start(cl$date_from)]
+  fa <- if (length(z)) min(z) else as.Date(NA)
+  ob <- old$post_date[!is.na(fa) & old$post_date < fa]
+  lb <- if (length(ob)) max(ob) else as.Date(NA)
+  tibble(claim_id = id, platform = paste(s$p, collapse = "+"),
+         geo = if (is.null(s$g)) "any" else paste(s$g, collapse = "+"),
+         feature = cl$feature, change = change_spec[[id]], claimed_from = cl$date_from,
+         n_old_state = n_distinct(old$post_id), last_old_state = lo,
+         n_new_state = n_distinct(new$post_id), first_new_state = fn,
+         n_new_before_claim = n_distinct(new$post_id[new$post_date < month_start(cl$date_from)]),
+         last_old_before_new = lb, first_new_after_claim = fa,
+         overlap = !is.na(lo) & !is.na(fn) & lo > fn,
+         link_last_old = if (nrow(old)) old$permalink[which.max(old$post_date)] else NA_character_,
+         link_first_new = if (nrow(new)) new$permalink[which.min(new$post_date)] else NA_character_)
+}))
+write_csv(change_dates, out_files["dates"])
+cat("\nChange dating (overlap = old-state posts continue after the first new-state post):\n")
+print(as.data.frame(select(change_dates, claim_id, geo, claimed_from, n_new_before_claim,
+                           last_old_before_new, first_new_after_claim, last_old_state, overlap)))
 
 # ---- 6. Recode agreement ---------------------------------------------------
 recode <- raw |> filter(coder == "recode", source == "text")
@@ -285,6 +436,8 @@ if (any(agreement$kappa < 0.6, na.rm = TRUE) | any(agreement$kappa_both < 0.6, n
   cat("WARNING: kappa below 0.6 on at least one feature; report it, do not revise codebook.\n")
 
 # ---- 7. Opus review list ---------------------------------------------------
+# The list was reviewed on 2026-12-11 and the decisions file refers to it, so it is
+# frozen: written only if absent. Rows built here are after the review corrections.
 review <- bind_rows(
   main |> filter(source == "image", geo == "nyc5", screen %in% c("request_card", "receipt_earnings")) |>
     mutate(review_reason = "nyc5_image_request_or_receipt"),
@@ -297,11 +450,12 @@ review <- bind_rows(
                      feature, status, screen, confidence, quote), first), .groups = "drop") |>
   arrange(post_date, post_id) |>
   select(-row_id)
-write_csv(review, out_files["review"])
+if (!file.exists(out_files["review"])) write_csv(review, out_files["review"]) else
+  cat("Review list exists (frozen, reviewed 2026-12-11); not overwritten.\n")
 
 # ---- Verify outputs --------------------------------------------------------
 sz <- file.size(out_files)
 print(data.frame(file = out_files, bytes = sz, row.names = NULL))
 stopifnot(all(!is.na(sz) & sz > 0))
-cat("Rows: counts", nrow(counts), "| claims", nrow(claim_evidence),
+cat("Rows: counts", nrow(counts), "| claims", nrow(claim_evidence), "| change dates", nrow(change_dates),
     "| agreement", nrow(agreement), "| opus review", nrow(review), "\n")
