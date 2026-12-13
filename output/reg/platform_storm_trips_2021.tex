@@ -1,0 +1,42 @@
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\begin{adjustbox}{max width=\linewidth}}{}
+\fi
+
+\begingroup
+\centering
+\begin{tabular}{lccccccc}
+   \tabularnewline \midrule \midrule
+   Dependent Variables:       & uber           & lyft            & total          & uber\_busy\_min   & lyft\_busy\_min   & lyft\_share     & log(wait\_lyft/wait\_uber)\\    
+   Design: & \multicolumn{7}{c}{Within-city rain-state contrast} \\ 
+   Sample: & \multicolumn{7}{c}{All 2021} \\ 
+   Outcome:                   & Uber trips     & Lyft trips      & Total trips    & Uber eng. min     & Lyft eng. min     & Lyft share      & Log Lyft/Uber wait \\   
+   Model:                     & (1)            & (2)             & (3)            & (4)               & (5)               & (6)             & (7)\\  
+                              &  Poisson       & Poisson         & Poisson        & Poisson           & Poisson           & OLS             & OLS\\  
+   \midrule
+   \emph{Variables}\\
+   Both                       & 0.0195         & -0.4851$^{***}$ & -0.1149$^{*}$  & 0.1582$^{***}$    & -0.2111$^{*}$     & -0.0987$^{***}$ & 0.5426$^{***}$\\   
+                              & (0.0419)       & (0.1872)        & (0.0664)       & (0.0612)          & (0.1150)          & (0.0217)        & (0.1179)\\   
+   Current hour $\geq$ 25 mm  & 0.2004$^{***}$ & 0.0105          & 0.1468$^{***}$ & 0.2912$^{***}$    & 0.1724$^{***}$    & -0.0371$^{***}$ & 0.4176$^{***}$\\   
+                              & (0.0298)       & (0.0598)        & (0.0320)       & (0.0701)          & (0.0336)          & (0.0098)        & (0.1394)\\   
+   Previous 6 h $\geq$ 50 mm  & 0.0533         & -0.1668         & -0.0097        & 0.2418$^{***}$    & 0.0119            & -0.0482$^{*}$   & 0.3392$^{***}$\\   
+                              & (0.0699)       & (0.1613)        & (0.0784)       & (0.0664)          & (0.1397)          & (0.0276)        & (0.0693)\\   
+   \midrule
+   \emph{Fixed-effects}\\
+   Pickup zone-Hour-of-week   & Yes            & Yes             & Yes            & Yes               & Yes               & Yes             & Yes\\  
+   Date                       & Yes            & Yes             & Yes            & Yes               & Yes               & Yes             & Yes\\  
+   \midrule
+   \emph{Fit statistics}\\
+   Observations               & 2,234,626      & 2,230,873       & 2,238,879      & 2,234,626         & 2,230,873         & 2,172,652       & 1,851,958\\  
+   \midrule \midrule
+   \multicolumn{8}{l}{\emph{Clustered (Pickup zone \& Date) standard-errors in parentheses}}\\
+   \multicolumn{8}{l}{\emph{Signif. Codes: ***: 0.01, **: 0.05, *: 0.1}}\\
+\end{tabular}
+ 
+\par \raggedright 
+Not a difference-in-differences: rain-state contrasts within pickup zone x hour-of-week, net of date fixed effects, so no event-study reference period applies. Unit: pickup zone x hour, 2021, balanced (a zone-hour with no trips on a platform is a zero). Columns 1-5: Poisson pseudo-ML; coefficient b means a 100 x (exp(b) - 1) percent change vs dry. Engaged minutes = sum of trip time of trips starting in the zone-hour (time with a passenger; idle time is not observed). Column 6: Lyft share of Uber + Lyft trips, OLS weighted by trips. Column 7: log of Lyft over Uber mean wait (pickup minus request, trips with wait 0-2 h), cells with at least 3 valid waits on each platform, weighted by trips. States (mutually exclusive, reference = dry, both below 0.1 mm): both = current hour at least 25 mm and previous 6 h at least 50 mm; current hour at least 25 mm; previous 6 h at least 50 mm; other wet hours are a separate category (not shown). Cells (dates): current hour 494 (12), previous 6 h 2600 (13), both 325 (4). Whole-city MRMS gap hours (no radar rain) are excluded. Completed trips only: unmet requests are not observed. Standard errors two-way clustered by pickup taxi zone and date. Significance: *** p<0.01, ** p<0.05, * p<0.1.
+\par\endgroup
+
+
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\end{adjustbox}}{}
+\fi
