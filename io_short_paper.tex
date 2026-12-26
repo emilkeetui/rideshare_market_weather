@@ -1,0 +1,135 @@
+% ============================================================
+% Short IO paper: rideshare market in NYC
+% Compiles at the repo root (locally and on Overleaf).
+% In Overleaf: Menu > Main document > io_short_paper.tex
+% "% CHECK:" comments mark statements to confirm before circulating.
+% ============================================================
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{graphicx,booktabs,amsmath,setspace,caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hyphens]{url}
+\usepackage[colorlinks=true,allcolors=blue]{hyperref}
+\graphicspath{{output/fig/}}
+\onehalfspacing
+
+\title{The Rideshare Market in New York City and Extreme Weather}
+\author{EK}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Rideshare market in NYC 2019--2026}
+
+% CHECK: drivers are not paid the trip fare. The rule is a floor on the platform's pay
+% to the driver, so this is the maximum of the platform's offered pay and the floor.
+New York City law guarantees that after February 2019 drivers are paid the maximum of
+the trip fare or a price floor \citep{tlc2018rule}. The price floor is set by the city:
+\begin{equation*}
+  \text{floor} =
+  \frac{\text{per-mile rate} \times \text{trip miles}
+        + \text{per-hour rate} \times \text{trip hours}}
+       {\text{utilization rate}} .
+\end{equation*}
+The per-mile and per-hour rates are set by the city and are the same for everyone. The
+utilization rate, also set by the Taxi and Limousine Commission (TLC), is the time spent
+driving passengers divided by the total time logged into the app \citep{tlc2018rule}. The
+only things that vary by driver are trip miles and trip hours.
+
+% CHECK: "never shown the destination" conflicts with the Lyft destination preview below.
+% NOTE (how drivers accept trips): the app sends a driver a ride offer, usually one at a
+% time, and the driver accepts it or declines it / lets it expire. The acceptance rate is
+% the share of offers accepted. Uber has also offered "Trip Radar", a list of nearby
+% requests a driver can choose from; confirm whether it operated in NYC.
+Before accepting a ride, NYC drivers were never shown the destination or estimated fare.
+They were shown the rider's star rating, the distance and time to pickup, and a flag if
+the trip exceeded 45 minutes \citep{reddit_cmg8ii,reddit_r0frw5,reddit_12d0m4x}. Drivers
+were shown the per-mile and per-minute rates \citep{tlc2018rule}.
+% CHECK: docs/reddit_display_claims.csv (U2) states Pro Gold AND >=85% acceptance, not
+% "or"; the Reddit evidence on this claim is silent (one post).
+Before accepting a ride, drivers who accepted 85\% of trips, or Uber drivers with Pro
+Gold, were shown the trip's direction and length \citep{reddit_pvm6nw,reddit_1h0mfjh}.
+[Weak: rests on Reddit posts not re-read for this draft; the earlier coding found the
+evidence too thin to judge.]
+% CHECK: docs/driver_app_regimes_nyc_reddit.md has destination NOT shown in Aug 2022 and
+% shown from about Nov 2022, not July 2022. The July 2024 gate is supported.
+Trip destination was shown to Lyft drivers before accepting a ride from at least July
+2022 until July 2024, at which point Lyft showed the destination only to drivers with an
+85\% acceptance rate \citep{reddit_wtmu5r,reddit_17hu81c,reddit_1dtikad}.
+[Weak: one cited post (August 2022) says the destination was \emph{not} shown, which
+contradicts ``from at least July 2022''; ``from about November 2022'' would fit it.]
+
+After accepting the ride, drivers are shown the trip destination address and the
+estimated time of the trip.
+[Weak: no source found for what drivers see after accepting.]
+% CHECK: no source located for the information shown after acceptance.
+
+TLC rules required drivers to be shown a receipt for each trip including the distance,
+time, and rates \citep{tlc2018rule}. At least on Uber in 2023, drivers were shown the total amount the
+passenger paid, the amount they received, and the amount Uber received
+\citep{reddit_12kdl1g}. There was no
+fixed share of the fare that the apps took. On Uber, the average share of the fare that
+drivers received (amount paid to the driver divided by total fare) was 85\% in September
+2020 and 77\% in July 2026. On Lyft, the average share was 72\% in September 2021 and
+75\% in July 2026 (authors' calculations from \citealp{tlc_trips}).
+
+% CHECK: the 2014 agreement was with the NY Attorney General; the cap is the normal range
+% over the prior 60 days EXCLUDING the three highest prices in that window.
+Uber had an agreement with the state from 2014 to keep prices during an emergency within
+the prior 60-day range \citep{pcworld2014}. Drivers were shown surge pricing on a map as an additive dollar
+amount that would be added to the fare
+\citep{garg2022,citylimits2024,reddit_uub22l}.
+[Weak: news and web links for the price cap, surge display, and tolls come from earlier
+research notes and were not reopened.]
+
+% CHECK (1): "surge = predicted minus actual" has the sign reversed; a surge above the
+% average fare is actual minus predicted.
+% CHECK (2): the text says surge depends on the origin, but also says "from a
+% destination above the average fare".
+% CHECK (3): rainfall and wind in the average-fare regression absorb weather-driven
+% surge, so the residual would omit the storm price response this paper studies.
+Surge is not available in the data, so we estimate it. Surge is the additional price of a
+trip leaving one area (the surge map shows surge as depending on the origin rather than
+the destination). Surge is the additional fare from a destination above the average
+fare. We estimate the average fare from a location with an OLS regression of fare on trip
+distance, trip time, hour-of-week fixed effects, origin fixed effects, destination fixed
+effects, rainfall at the origin, wind at the origin, and rainfall in the past six hours.
+The surge is the predicted fare at that location minus the actual fare.
+
+Riders pay tolls, congestion fees, and taxes \citep{uber_tolls,mta_tolls}.
+
+A full-time NYC driver who owns a vehicle spends \$24,500 on fuel, maintenance,
+insurance, car payments, licenses, and fees; a driver who rents spends \$33,400 \citep{parrott2025}. Renters
+pay higher insurance and sales tax on the rental. Drivers bear these costs \citep{parrott2024,parrott2025}.
+
+% CHECK: TLC vehicle counts (output/sum/uber_lyft_vehicle_overlap_2019_2026.tex) give
+% 61--68% of Uber vehicles and 85--86% of Lyft vehicles on both apps, 2022--2026.
+% 55--61% is the share of the combined Uber-or-Lyft fleet. Units are vehicles.
+Between 2022 and 2026, between 50\% and 60\% of Uber drivers and 80\% of Lyft drivers are
+on both apps (authors' calculations from \citealp{tlc_base,tlc_indicators}).
+
+Most drivers are full-time drivers. In a survey of drivers, 81\% of respondents drove 32
+or more hours a week, 80\% said driving was their sole source of income, and 56\% had
+driven for five years or more. Three-quarters of trips in 2023 were given by drivers
+working 30 or more hours a week, while the 10\% of drivers working under 10 hours gave
+1\% of trips. 93\% bought or rented the car to drive for hire. Drivers were 95\% male and
+91\% foreign-born \citep{parrott2024,parrott2025}.
+
+% CHECK: "best day yet" is from 22 Aug 2021 (Tropical Storm Henri). The thread for
+% "stay OFF THE STREETS" is inferred (Ida thread); confirm it. The "few drivers" reply
+% is from an Oct 2025 thread with no stated location.
+In storms, drivers on Reddit weigh surge against risk: one called a 2021 storm their
+``best day yet in NYC'' \citep{reddit_p9qyyg}, while replies in flood threads urged ``stay OFF THE STREETS''
+and explained high fares by few drivers being willing to work
+\citep{reddit_phig25,reddit_1okr4od}.
+[Weak: ``best day yet'' was during Tropical Storm Henri, not Ida; the source thread for
+``stay OFF THE STREETS'' is inferred and unconfirmed; the ``few drivers willing'' reply is
+from October 2025 with no location given.] Only five NYC storm posts were found among 2,346 posts in six
+storm windows (authors' search of the \citealp{arcticshift} archive). No Uber or Lyft safety notice or service pause for drivers was found for
+Ida (2021), the 29 September 2023 floods, or the 2025 flash floods.
+
+\bibliographystyle{plainnat}
+\bibliography{io_short_paper}
+
+\end{document}
