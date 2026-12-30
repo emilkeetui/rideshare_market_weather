@@ -78,12 +78,10 @@ Uber had an agreement with the state from 2014 to keep prices during an emergenc
 [Weak: news and web links for the price cap, surge display, and tolls come from earlier
 research notes and were not reopened.]
 
-% CHECK (1): "surge = predicted minus actual" has the sign reversed; a surge above the
-% average fare is actual minus predicted.
 % CHECK (3): rainfall and wind in the average-fare regression absorb weather-driven
 % surge, so the residual would omit the storm price response this paper studies.
 
-Surge is not available in the data, so we estimate it for the rider and the driver. Surge is the additional price of a trip leaving one area (the surge map shows surge depending on the origin rather than the destination). Surge is the additional fare from a destination, $d$, above the average fare from that destination. We estimate the average fare and pay from a location with an OLS regression of fare and pay on trip distance, trip time, hour-of-week fixed effects $\tau_t$, origin $o$ fixed effects, destination fixed effects, and whether there was rainfall at the origin or the destination. To separately measure the effect of variables on fare and driver pay, we include a variable $fare$ that is a binary variable equal to one if the dependent variable is the total fare the rider paid. The surge is the predicted fare or pay at that location minus the actual fare.
+Surge is not available in the data, so we estimate it for the rider and the driver. Surge is the additional price of a trip leaving one area (the surge map shows surge depending on the origin rather than the destination). Surge is the additional fare from a destination, $d$, above the average fare from that destination. We estimate the average fare and pay from a location with an OLS regression of fare and pay on trip distance, trip time, hour-of-week fixed effects $\tau_t$, origin $o$ fixed effects, destination fixed effects, and whether there was rainfall at the origin or the destination. To separately measure the effect of variables on fare and driver pay, we include a variable $fare$ that is a binary variable equal to one if the dependent variable is the total fare the rider paid.
 
 %\begin{equation}\label{driver_pay}
  %   payfare_{ot} = \beta_1dist_{odt} + \beta_2rain_{ot} + \beta_3rain_{dt} + \beta_4 \sum^t_{k=-6} rain_{dt} + \beta_5 \sum^t_{k=-6} rain_{ot} + \beta_6 fare_o dist_{odt} + \beta_7 fare_o rain_{ot} +  \beta_8 fare_o rain_{dt} +  \beta_9 fare_o \sum^t_{k=-6} rain_{dt} + \beta_{10}  fare_o \sum^t_{k=-6} rain_{ot} + \omega_o + \varsigma_d+\tau_t + fare_o+\epsilon_{ot}
