@@ -78,10 +78,8 @@ Uber had an agreement with the state from 2014 to keep prices during an emergenc
 [Weak: news and web links for the price cap, surge display, and tolls come from earlier
 research notes and were not reopened.]
 
-% CHECK (3): rainfall and wind in the average-fare regression absorb weather-driven
-% surge, so the residual would omit the storm price response this paper studies.
-
-Surge is not available in the data, so we estimate it for the rider and the driver. Surge is the additional price of a trip leaving one area (the surge map shows surge depending on the origin rather than the destination). Surge is the additional fare from a destination, $d$, above the average fare from that destination. We estimate the average fare and pay from a location with an OLS regression of fare and pay on trip distance, trip time, hour-of-week fixed effects $\tau_t$, origin $o$ fixed effects, destination fixed effects, and whether there was rainfall at the origin or the destination. To separately measure the effect of variables on fare and driver pay, we include a variable $fare$ that is a binary variable equal to one if the dependent variable is the total fare the rider paid.
+\subsection{How rain changes rider fares and driver pay}
+Surge is not available in the data, so we do not estimate it here. Instead, we compare how rider fares and driver pay respond to rain, and whether the response differs between Uber and Lyft. For trip $i$ on platform $p$ from origin zone $o$ to destination zone $d$ in pickup hour $t$, we estimate two OLS regressions. The first is for the dollar gap between the rider's fare and the driver's pay, and the second is for the driver's share of the fare.
 
 %\begin{equation}\label{driver_pay}
  %   payfare_{ot} = \beta_1dist_{odt} + \beta_2rain_{ot} + \beta_3rain_{dt} + \beta_4 \sum^t_{k=-6} rain_{dt} + \beta_5 \sum^t_{k=-6} rain_{ot} + \beta_6 fare_o dist_{odt} + \beta_7 fare_o rain_{ot} +  \beta_8 fare_o rain_{dt} +  \beta_9 fare_o \sum^t_{k=-6} rain_{dt} + \beta_{10}  fare_o \sum^t_{k=-6} rain_{ot} + \omega_o + \varsigma_d+\tau_t + fare_o+\epsilon_{ot}
@@ -91,13 +89,40 @@ Surge is not available in the data, so we estimate it for the rider and the driv
 %  payfare_{ot} = \beta_1dist_{odt} + \beta_2rain_{ot} + \beta_3rain_{dt} + \beta_4 fare \cdot dist_{odt} + \beta_5 fare \cdot rain_{ot} +  \beta_6 fare\cdot rain_{dt} + \beta_7 Uber + \beta_8 Uber\cdot rain_{ot} + \beta_9 Uber\cdot rain_{dt} + \beta_{10} Uber\cdot fare\cdot dist_{odt} + \beta_{11} Uber\cdot fare\cdot rain_{ot} +  \beta_{12} Uber\cdot fare\cdot rain_{dt} + \beta_{13} fare + \beta_{14} Uber \cdot fare +\omega_o + \varsigma_d+\tau_t + \epsilon_{ot}
 %\end{equation}
 
-\begin{equation}\label{driver_pay}
-  payfare_{ot} = \beta_1dist_{odt} + \beta_2 time_{odt}+\beta_3rain_{ot} + \beta_4rain_{dt} + \beta_5 fare \cdot dist_{odt} + \beta_6 fare \cdot rain_{ot} +  \beta_7 fare\cdot rain_{dt} + \beta_{8} fare + \beta_9 fare \cdot time_{odt} +\beta_{10} time_{odt} \cdot rain_{ot} + \beta_{11} time_{odt} \cdot rain_{dt}+\omega_o + \varsigma_d+\tau_t + \epsilon_{ot}
-\end{equation}
+\begin{align}
+  fare_{i} - pay_{i} ={}& \alpha_1 dist_{i} + \alpha_2 time_{i} + \alpha_3 rain_{ot} + \alpha_4 rain_{dt} \nonumber\\
+  &+ Uber_i \cdot \left(\gamma_1 dist_{i} + \gamma_2 time_{i} + \gamma_3 rain_{ot} + \gamma_4 rain_{dt}\right)
+  + \omega_{op} + \varsigma_{dp} + \tau_{hp} + \epsilon_{i} \label{eq:gap}\\[6pt]
+  \frac{pay_{i}}{fare_{i}} ={}& \theta_1 dist_{i} + \theta_2 time_{i} + \theta_3 rain_{ot} + \theta_4 rain_{dt} \nonumber\\
+  &+ Uber_i \cdot \left(\delta_1 dist_{i} + \delta_2 time_{i} + \delta_3 rain_{ot} + \delta_4 rain_{dt}\right)
+  + \mu_{op} + \nu_{dp} + \kappa_{hp} + u_{i} \label{eq:share}
+\end{align}
 
-When there is no rain, the average difference between fares and pay is $\beta_{5}\cdot dist_{odt}$ + $\beta_{8}$ + $\beta_9$. 
+Here $dist$ is trip miles and $time$ is trip minutes. $rain_{ot}$ equals one if it rained in the origin zone during the pickup hour, and $rain_{dt}$ equals one if it rained in the destination zone during the dropoff hour. $Uber_i$ equals one for Uber trips and zero for Lyft trips. The origin, destination, and hour-of-week ($h$) fixed effects are separate for each platform, so every term is interacted with $Uber_i$ and the $Uber_i$ main effect is absorbed. The coefficients are therefore the same as in separate regressions for each platform, but the joint regression gives a standard error for the difference between Uber and Lyft.
 
-Rain at the origin changes the average difference between fares and pay by $\beta_6$. If this is positive then rain increases the difference between fare and pay, meaning fare grows faster than pay when there is rain.
+For Lyft, rain at the origin changes the gap between fare and pay by $\alpha_3$ dollars, holding distance and time fixed. For Uber the change is $\alpha_3 + \gamma_3$, so $\gamma_3$ is the difference between Uber's response and Lyft's. The destination coefficients $\alpha_4$ and $\gamma_4$ are read the same way, and rain at both ends of a Lyft trip changes the gap by $\alpha_3 + \alpha_4$. A positive value means that fares change by more dollars than pay when it rains.
+
+A wider dollar gap does not by itself mean that drivers receive a smaller share: if fare and pay rise by the same percentage, the gap widens and the share is unchanged. Equation~\eqref{eq:share} tests the share directly. For Lyft, rain at the origin changes the driver's share by $\theta_3$, and for Uber by $\theta_3 + \delta_3$. A negative value means that drivers receive a smaller share of the fare when it rains.
+
+\subsubsection{Estimation}
+We use all Uber and Lyft trips in the 2021 TLC High Volume For-Hire Vehicle records \citep{tlc_trips}. We drop trips that end outside New York City and trips in hours without radar rainfall. $fare$ is the base passenger fare and $pay$ is driver pay, excluding tolls and tips. Rain means at least 0.1 mm of radar rainfall in the zone during the hour.
+
+We collapse the trips into cells defined by platform, origin zone, destination zone, pickup hour, and dropoff hour, and estimate equations~\eqref{eq:gap} and~\eqref{eq:share} by weighted least squares on the cell means. Because $dist$ and $time$ enter as cell means, this is a grouping estimator and not trip-level OLS. Equation~\eqref{eq:gap} is weighted by the number of trips. Equation~\eqref{eq:share} is weighted by fare dollars, so the outcome in each cell is total driver pay divided by total fare. The fare and driver pay are also used separately as outcomes, with trip weights and the right-hand side of equation~\eqref{eq:gap}. Standard errors are two-way clustered by pickup zone and date.
+
+Table~\ref{tab:rain_main} reports the estimates. The rows under ``Rain at both ends of the trip'' are the sum of the origin and destination rain coefficients. Table~\ref{tab:rain_robust} repeats these sums after adding month-by-platform fixed effects, after dropping $time$, and after dropping trips that start or end at JFK, LaGuardia, or Newark airports.
+
+\begin{table}[htbp]
+\centering
+\caption{Rain, rider fares, and driver pay, Uber and Lyft, 2021}\label{tab:rain_main}
+\input{output/reg/fare_pay_rain_2021.tex}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Rain at both ends of the trip: alternative specifications}\label{tab:rain_robust}
+\input{output/reg/fare_pay_rain_robust_2021.tex}
+\end{table}
+\clearpage
 
 \bibliographystyle{plainnat}
 \bibliography{io_short_paper}
