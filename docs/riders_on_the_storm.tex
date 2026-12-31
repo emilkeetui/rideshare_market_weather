@@ -89,6 +89,12 @@ Surge is not available in the data, so we do not estimate it here. Instead, we c
 %  payfare_{ot} = \beta_1dist_{odt} + \beta_2rain_{ot} + \beta_3rain_{dt} + \beta_4 fare \cdot dist_{odt} + \beta_5 fare \cdot rain_{ot} +  \beta_6 fare\cdot rain_{dt} + \beta_7 Uber + \beta_8 Uber\cdot rain_{ot} + \beta_9 Uber\cdot rain_{dt} + \beta_{10} Uber\cdot fare\cdot dist_{odt} + \beta_{11} Uber\cdot fare\cdot rain_{ot} +  \beta_{12} Uber\cdot fare\cdot rain_{dt} + \beta_{13} fare + \beta_{14} Uber \cdot fare +\omega_o + \varsigma_d+\tau_t + \epsilon_{ot}
 %\end{equation}
 
+% Overleaf edits of 31 Dec 2026 to the earlier single-equation version, kept for reference
+% (the tables below estimate the two equations that follow, not this one):
+% Surge is not available in the data. Surge is the additional price of a trip leaving one area (the surge map shows surge depending on the origin rather than the destination). Surge is the additional fare from a destination, $d$, above the average fare from that destination.
+% We estimate the average fare and pay from an origin $o$ with an OLS regression of fare and pay on trip distance, trip time, hour-of-week fixed effects $\tau_t$, origin $o$ fixed effects, destination fixed effects, and whether there was rainfall at the origin or the destination. To separately measure the effect of variables on fare and driver pay, we include a variable $fare$ that is a binary variable equal to one if the dependent variable is the total fare the rider paid.
+% payfare_{ot} = \beta_1dist_{odt} + \beta_2 time_{odt}+\beta_3rain_{ot} + \beta_4rain_{dt} + \beta_5 fare \cdot dist_{odt} + \beta_6 fare \cdot rain_{ot} +  \beta_7 fare\cdot rain_{dt} + \beta_{8} fare + \beta_9 fare \cdot time_{odt} +\beta_{10} time_{odt} \cdot rain_{ot} + \beta_{11} time_{odt} \cdot rain_{dt}+\omega_o + \varsigma_d+\tau_t + \epsilon_{ot}
+% When there is no rain, the average difference between fares and pay is $\beta_{5}\cdot dist_{odt}$ + $\beta_{8}$ + $\beta_9\cdot time_{odt}$.
 \begin{align}
   fare_{i} - pay_{i} ={}& \alpha_1 dist_{i} + \alpha_2 time_{i} + \alpha_3 rain_{ot} + \alpha_4 rain_{dt} \nonumber\\
   &+ Uber_i \cdot \left(\gamma_1 dist_{i} + \gamma_2 time_{i} + \gamma_3 rain_{ot} + \gamma_4 rain_{dt}\right)
