@@ -37,3 +37,16 @@ move to Uber; Lyft longer waits) and asked whether it is accurate, adding number
 - Machine: 128 GB RAM, 16 cores (EPYC 7763), Z: 308 GB free. Raw HVFHV on disk 2020-04..2026-07 (76 files, 32 GB); 2019-02..2020-03 not downloaded (~8.9 GB).
 - Heavy-rain storm days (>=40 heavy zone-hours) 2019-2026 from weather_zone_hour: ~33 vs 6 in 2021; both_heavy only 4 events (Henri, Ida, 2023-09-29, 2024-08-06).
 - Compute is not the constraint; TLC floor rates by period, year-hardcoded build code, regime changes and weather gaps are.
+
+## Summary saved; 2019-2026 plan made implementer-ready
+- docs/uber_lyft_competition_summary_2021.md: results 1-4 with how each was tested (user request).
+- 2019-02..2020-03 HVFHV downloaded (14 files). Phase 1 plan (.claude/plans/platform-storm-trips-2019-2026.md)
+  revised for a Sonnet implementer: fixed rain6h overwrite risk, Juno filter, all-year DST hours, dq file is raw
+  rows (no 2019), exact event/period formulas, NA handling, per-mile price ratios, 2021 reproduction test, stop rules.
+- Not implemented (user: plan only).
+
+---
+**[COMPACTION NOTE — 2026-12-14T00:45:32Z]**  
+Auto-compact triggered. Active plan: `platform-storm-trips-2019-2026.md`.  
+Resume by reading CLAUDE.md + most recent plan + `git log --oneline -5`.
+---

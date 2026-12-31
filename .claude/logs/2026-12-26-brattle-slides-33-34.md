@@ -35,3 +35,9 @@ Google example to slide 33. No files in this project were changed except this lo
 
 ## Next Steps
 - User compiles the talk on Overleaf and reviews slides 33, 34 and the backup slide.
+
+---
+**[COMPACTION NOTE — 2026-12-31T00:36:48Z]**  
+Auto-compact triggered. Active plan: `brattle-slides-7-21-22-and-case-notes.md`.  
+Resume by reading CLAUDE.md + most recent plan + `git log --oneline -5`.
+---
