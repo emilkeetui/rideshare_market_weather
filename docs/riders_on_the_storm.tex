@@ -14,7 +14,7 @@
 \onehalfspacing
 
 \title{Riders on the storm: The Impact of Hurricanes and Tropical Storms on Platform Market Power in New York City's Ride-Hail Market, 2019--2026}
-\author{EK}
+\author{Emil Kee-Tui and Xibo Wan}
 \date{\today}
 
 \begin{document}
@@ -128,6 +128,15 @@ Table~\ref{tab:rain_main} reports the estimates. The rows under ``Rain at both e
 \caption{Rain at both ends of the trip: alternative specifications}\label{tab:rain_robust}
 \input{output/reg/fare_pay_rain_robust_2021.tex}
 \end{table}
+
+\section{How rain changes Uber vs Lyft competition}
+
+Uber and Lyft compete for drivers and riders departing from an origin. They compete for drivers with pay and for riders with fare and wait time. We estimate how taxi zone level averages of driver pay, fare, rider wait times, and taxi zone market share change with rain and hurricanes.
+
+\begin{align}
+  y_{o} ={}& \alpha_1 dist_{o} + \alpha_2 time_{o} + \alpha_3 rain_{ot} + \alpha_4 rain_{dt} \nonumber\\
+  & + \omega_{o} + \tau_{h} + \epsilon_{i} \label{eq:taxizone}\\[6pt]
+\end{align}
 \clearpage
 
 \bibliographystyle{plainnat}
