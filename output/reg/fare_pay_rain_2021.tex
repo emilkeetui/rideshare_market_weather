@@ -1,0 +1,46 @@
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\begin{adjustbox}{max width=\linewidth}}{}
+\fi
+\begingroup\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+ & Fare $-$ pay (\$) & Pay / fare & Fare (\$) & Driver pay (\$) \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+\multicolumn{5}{l}{\emph{Rain at both ends of the trip}} \\
+Lyft & 0.8061$^{***}$ & -0.0193$^{**}$ & 1.6156$^{***}$ & 0.8095$^{***}$ \\
+ & (0.2459) & (0.0080) & (0.2738) & (0.1116) \\
+Uber & 0.4238$^{***}$ & -0.0045$^{}$ & 2.0116$^{***}$ & 1.5878$^{***}$ \\
+ & (0.1371) & (0.0055) & (0.3191) & (0.2709) \\
+Uber $-$ Lyft & -0.3823$^{}$ & 0.0148$^{*}$ & 0.3960$^{*}$ & 0.7783$^{***}$ \\
+ & (0.2330) & (0.0086) & (0.2316) & (0.2102) \\
+\midrule
+\multicolumn{5}{l}{\emph{Coefficients}} \\
+Rain at origin & 0.7915$^{***}$ & -0.0180$^{***}$ & 1.4379$^{***}$ & 0.6464$^{***}$ \\
+ & (0.1441) & (0.0044) & (0.1697) & (0.0732) \\
+Rain at destination & 0.0146$^{}$ & -0.0013$^{}$ & 0.1777$^{}$ & 0.1631$^{***}$ \\
+ & (0.1251) & (0.0040) & (0.1401) & (0.0585) \\
+Miles & 0.4263$^{***}$ & -0.0006$^{**}$ & 1.5302$^{***}$ & 1.1039$^{***}$ \\
+ & (0.0239) & (0.0002) & (0.0312) & (0.0104) \\
+Minutes & 0.0221$^{***}$ & 0.0030$^{***}$ & 0.5299$^{***}$ & 0.5078$^{***}$ \\
+ & (0.0081) & (0.0001) & (0.0092) & (0.0022) \\
+Uber $\times$ rain at origin & -0.3788$^{***}$ & 0.0118$^{**}$ & 0.1517$^{}$ & 0.5305$^{***}$ \\
+ & (0.1334) & (0.0048) & (0.1287) & (0.1169) \\
+Uber $\times$ rain at destination & -0.0035$^{}$ & 0.0031$^{}$ & 0.2443$^{**}$ & 0.2478$^{**}$ \\
+ & (0.1166) & (0.0042) & (0.1193) & (0.1028) \\
+Uber $\times$ miles & -0.0107$^{}$ & -0.0041$^{***}$ & -0.0937$^{***}$ & -0.0831$^{***}$ \\
+ & (0.0220) & (0.0003) & (0.0200) & (0.0102) \\
+Uber $\times$ minutes & -0.0227$^{***}$ & -0.0007$^{***}$ & 0.0095$^{}$ & 0.0322$^{***}$ \\
+ & (0.0064) & (0.0001) & (0.0058) & (0.0039) \\
+\midrule
+Origin, destination, hour-of-week FE $\times$ platform & Yes & Yes & Yes & Yes \\
+Weight & Trips & Fare dollars & Trips & Trips \\
+Mean of outcome & 3.960 & 0.810 & 20.790 & 16.830 \\
+Cells & 103,616,334 & 103,616,334 & 103,616,334 & 103,616,334 \\
+\bottomrule
+\end{tabular}
+
+\par\footnotesize Uber and Lyft trips in 2021 within New York City, 165,634,390 trips in 103,616,334 cells (platform, origin, destination, pickup hour, dropoff hour). Trips to outside the city and trips in hours without radar rainfall are excluded. Rain is one if radar rainfall is at least 0.1 mm in the zone during the pickup hour (origin) or dropoff hour (destination). Lyft is the reference platform. Not a difference-in-differences design: there is no event time or reference period. Standard errors in parentheses, two-way clustered by pickup zone and date. *** p$<$0.01, ** p$<$0.05, * p$<$0.1.\par\endgroup
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\end{adjustbox}}{}
+\fi
