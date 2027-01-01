@@ -134,8 +134,9 @@ Table~\ref{tab:rain_main} reports the estimates. The rows under ``Rain at both e
 Uber and Lyft compete for drivers and riders departing from an origin. They compete for drivers with pay and for riders with fare and wait time. We estimate how taxi zone level averages of driver pay, fare, rider wait times, and taxi zone market share change with rain and hurricanes.
 
 \begin{align}
-  y_{o} ={}& \alpha_1 dist_{o} + \alpha_2 time_{o} + \alpha_3 rain_{ot} + \alpha_4 rain_{dt} \nonumber\\
-  & + \omega_{o} + \tau_{h} + \epsilon_{i} \label{eq:taxizone}\\[6pt]
+  y_{ipoh} ={}& \alpha_1 dist_{ipoh} + \alpha_2 time_{ipoh} + \alpha_3 rain_{ipoh} + \alpha_4 rain_{ipdh} \nonumber\\
+  &+ Uber_i \cdot \left(\delta_1 dist_{ipoh} + \delta_2 time_{ipoh} + \delta_3 rain_{ipoh} + \delta_4 rain_{ipdh}\right)\\
+  & + \omega_{o} + \mu_{p} + \kappa_{d} + \tau_{h} + \epsilon_{i} \label{eq:taxizone}\\[6pt]
 \end{align}
 \clearpage
 
