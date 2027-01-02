@@ -1,0 +1,51 @@
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\begin{adjustbox}{max width=\linewidth}}{}
+\fi
+\begingroup\footnotesize\setlength{\tabcolsep}{2pt}
+\begin{tabular}{lcccc}
+\toprule
+ & Fare $-$ pay (\$) & Pay / fare & Fare (\$) & Driver pay (\$) \\
+ & (1) & (2) & (3) & (4) \\
+\midrule
+\multicolumn{5}{l}{\emph{Lyft: rain at both ends of the trip, relative to no rain}} \\
+Light (0.1--2.5 mm) & 0.5764$^{**}$ & -0.0140$^{*}$ & 1.1688$^{***}$ & 0.5923$^{***}$ \\
+ & (0.2505) & (0.0084) & (0.2684) & (0.1154) \\
+Moderate (2.5--7.6 mm) & 0.9607$^{***}$ & -0.0210$^{*}$ & 2.1145$^{***}$ & 1.1538$^{***}$ \\
+ & (0.3361) & (0.0114) & (0.3787) & (0.1903) \\
+Heavy (7.6--25 mm) & 2.8750$^{***}$ & -0.0599$^{**}$ & 5.4283$^{***}$ & 2.5534$^{***}$ \\
+ & (0.8150) & (0.0252) & (0.7842) & (0.4253) \\
+Extreme (25 mm or more) & 5.6066$^{***}$ & -0.1314$^{***}$ & 7.5040$^{***}$ & 1.8974$^{***}$ \\
+ & (0.8667) & (0.0168) & (0.4631) & (0.5451) \\
+\midrule
+\multicolumn{5}{l}{\emph{Uber: rain at both ends of the trip, relative to no rain}} \\
+Light (0.1--2.5 mm) & 0.3073$^{**}$ & -0.0048$^{}$ & 1.2663$^{***}$ & 0.9590$^{***}$ \\
+ & (0.1251) & (0.0056) & (0.2482) & (0.2273) \\
+Moderate (2.5--7.6 mm) & 0.4014$^{*}$ & 0.0014$^{}$ & 2.6437$^{***}$ & 2.2423$^{***}$ \\
+ & (0.2420) & (0.0101) & (0.3768) & (0.3150) \\
+Heavy (7.6--25 mm) & 1.8009$^{***}$ & -0.0138$^{}$ & 8.6914$^{***}$ & 6.8905$^{***}$ \\
+ & (0.3709) & (0.0104) & (1.1288) & (0.9100) \\
+Extreme (25 mm or more) & 2.5378$^{**}$ & -0.0094$^{}$ & 13.7387$^{***}$ & 11.2010$^{***}$ \\
+ & (1.2616) & (0.0342) & (1.5086) & (0.5312) \\
+\midrule
+\multicolumn{5}{l}{\emph{Uber $-$ Lyft}} \\
+Light (0.1--2.5 mm) & -0.2691$^{}$ & 0.0092$^{}$ & 0.0975$^{}$ & 0.3666$^{**}$ \\
+ & (0.2574) & (0.0094) & (0.2470) & (0.1556) \\
+Moderate (2.5--7.6 mm) & -0.5593$^{}$ & 0.0225$^{}$ & 0.5292$^{**}$ & 1.0885$^{***}$ \\
+ & (0.3520) & (0.0141) & (0.2598) & (0.2705) \\
+Heavy (7.6--25 mm) & -1.0741$^{}$ & 0.0461$^{}$ & 3.2631$^{***}$ & 4.3372$^{***}$ \\
+ & (0.8148) & (0.0283) & (0.8945) & (1.0158) \\
+Extreme (25 mm or more) & -3.0688$^{***}$ & 0.1220$^{***}$ & 6.2348$^{***}$ & 9.3036$^{***}$ \\
+ & (0.7609) & (0.0329) & (1.2432) & (0.9605) \\
+\midrule
+Miles, minutes $\times$ platform & Yes & Yes & Yes & Yes \\
+Origin, destination, hour-of-week FE $\times$ platform & Yes & Yes & Yes & Yes \\
+Weight & Trips & Fare dollars & Trips & Trips \\
+Mean of outcome & 3.960 & 0.810 & 20.790 & 16.830 \\
+Cells & 103,616,334 & 103,616,334 & 103,616,334 & 103,616,334 \\
+\bottomrule
+\end{tabular}
+
+\par\footnotesize Uber and Lyft trips in 2021 within New York City, 165,634,390 trips in 103,616,334 cells (platform, origin, destination, pickup hour, dropoff hour). Rain categories are radar rainfall in the zone during the pickup hour (origin) or dropoff hour (destination); the omitted category is no rain (less than 0.1 mm). Each category includes its lower bound. Each entry is the sum of the origin and destination coefficients for the same category. Trips with both ends in the category: 7,393,528 (light), 1,442,253 (moderate), 394,419 (heavy), 56,548 (extreme). The extreme trips fall on 11 dates, and 92\% of them are on the dates of Tropical Storm Henri (21--23 August) or Hurricane Ida (1--2 September), so the standard errors for that category rest on few storms. Not a difference-in-differences design: there is no event time or reference period. Standard errors in parentheses, two-way clustered by pickup zone and date. *** p$<$0.01, ** p$<$0.05, * p$<$0.1.\par\endgroup
+\ifdefined\ifclassloaded
+\@ifclassloaded{beamer}{\end{adjustbox}}{}
+\fi

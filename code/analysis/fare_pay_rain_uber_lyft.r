@@ -6,9 +6,11 @@
 #          dropoff hour; origin rain at the pickup hour, destination rain at the dropoff hour)
 # Outputs: output/reg/fare_pay_rain_2021/<spec>_<weight>.rds (one per run)
 #          output/reg/fare_pay_rain_2021.tex, output/reg/fare_pay_rain_robust_2021.tex
+#          output/reg/fare_pay_rain_bins_2021.tex, output/sum/fare_pay_rain_bins_coefs_2021.csv (mode bins_table)
 #          output/sum/fare_pay_rain_coefs_2021.csv, output/fig/fare_pay_rain_2021.png
 # Usage:   Rscript --vanilla fare_pay_rain_uber_lyft.r fit <spec> <trip|dollar> [months=01,..,12] [out=output] [zones=all]
 #          Rscript --vanilla fare_pay_rain_uber_lyft.r tables [out=output]
+#          Rscript --vanilla fare_pay_rain_uber_lyft.r fit bins <trip|dollar>, then bins_table [out=output]   (5 rain categories)
 #          Add force=1 to overwrite. Specs: main month_fe no_time no_airport
 # Weights: trip = trips (outcomes gap, fare, driver_pay, driver_share as a mean of trip ratios);
 #          dollar = fare dollars (driver_share_dollar = pay dollars / fare dollars; headline share, because the trip
@@ -28,6 +30,9 @@ months <- strsplit(opt("months", paste(sprintf("%02d", 1:12), collapse = ",")), 
 zones <- if (opt("zones", "all") == "all") 1:263 else as.integer(strsplit(opt("zones", "all"), ",")[[1]])
 rds_dir <- file.path(out, "reg", "fare_pay_rain_2021")
 specs <- c(main = "Main", month_fe = "Month FE", no_time = "No minutes", no_airport = "No airports")
+bin_specs <- c(bins = "Rain categories")               # fitted separately; reported by mode bins_table, not by mode tables
+RAIN_CUTS <- c(0.1, 2.5, 7.6, 25)                      # mm/h lower bounds of rain categories 1-4; below 0.1 = no rain (omitted)
+BIN_LABS <- c("Light (0.1--2.5 mm)", "Moderate (2.5--7.6 mm)", "Heavy (7.6--25 mm)", "Extreme (25 mm or more)")
 WET_MM <- 0.1                                          # rain dummy cut; same dry cut as build_pay_floor_cells.py
 AIRPORTS <- c(1L, 132L, 138L)                          # EWR, JFK, LGA
 guard <- function(p) if (any(file.exists(p)) && !force) stop("exists, rerun with force=1 only after the user agrees: ", paste(p[file.exists(p)], collapse = ", "))
@@ -44,6 +49,10 @@ load_cells <- function(m, spec, weight) {
        else cbind(driver_share_dollar = d$sum_driver_pay / d$sum_fare)
   r <- function(x) as.numeric(x >= WET_MM)
   X <- cbind(miles = d$sum_trip_miles / n, minutes = d$sum_trip_time / n / 60, rain_o = r(d$pu_precip_mm), rain_d = r(d$do_precip_mm))
+  if (spec == "bins") {                                # one dummy per rain category and trip end; no rain is omitted
+    b <- function(x, end) { k <- findInterval(x, RAIN_CUTS); z <- sapply(1:4, function(j) as.numeric(k == j)); colnames(z) <- paste0("rain_", end, 1:4); z }
+    X <- cbind(X[, c("miles", "minutes")], b(d$pu_precip_mm, "o"), b(d$do_precip_mm, "d"))
+  }
   if (spec == "no_time") X <- X[, colnames(X) != "minutes"]
   XU <- X * u; colnames(XU) <- paste0(colnames(X), ":uber")
   fe <- list(d$pu_zone_id, d$do_zone_id, (d$dow - 1L) * 24L + d$pu_hod + 1L)      # origin first; hour of week 1..168
@@ -115,7 +124,7 @@ combos <- list(rain_o_lyft = c(rain_o = 1), rain_o_uber = c(rain_o = 1, "rain_o:
                miles_lyft = c(miles = 1), miles_diff = c("miles:uber" = 1), minutes_lyft = c(minutes = 1), minutes_diff = c("minutes:uber" = 1))
 
 if (mode == "fit") {
-  spec <- args[2]; weight <- args[3]; stopifnot(spec %in% names(specs), weight %in% c("trip", "dollar"))
+  spec <- args[2]; weight <- args[3]; stopifnot(spec %in% c(names(specs), names(bin_specs)), weight %in% c("trip", "dollar"))
   dir.create(rds_dir, recursive = TRUE, showWarnings = FALSE)
   path <- file.path(rds_dir, sprintf("%s_%s.rds", spec, weight)); guard(path)
   f <- stream_fe(months, function(m) load_cells(m, spec, weight), if (spec == "month_fe") c(263L, 263L, 168L, 12L) else c(263L, 263L, 168L))
@@ -171,4 +180,53 @@ if (mode == "tables") {
     scale_colour_manual(values = c(Lyft = "#C2185B", Uber = "#1F4E79")) + labs(x = "Effect of rain at both ends of the trip (95% CI)", y = NULL, colour = NULL) + theme_classic()
   ggsave(png, g, width = 8, height = 4, dpi = 300)
   print(res[res$spec == "main" & grepl("^both", res$term), c("outcome", "term", "est", "se", "p")], row.names = FALSE); cat("wrote", c(tex, csv, png), sep = "\n")
+}
+
+if (mode == "bins_table") {
+  tex <- file.path(out, "reg", "fare_pay_rain_bins_2021.tex"); csv <- file.path(out, "sum", "fare_pay_rain_bins_coefs_2021.csv")
+  guard(c(tex, csv)); for (d in c("reg", "sum")) dir.create(file.path(out, d), recursive = TRUE, showWarnings = FALSE)
+  mt <- readRDS(file.path(rds_dir, "bins_trip.rds")); md <- readRDS(file.path(rds_dir, "bins_dollar.rds"))
+  stopifnot(identical(mt$months, md$months), mt$n_cells == md$n_cells)
+  # support: trips with BOTH ends in the category, and the dates they fall on
+  sup <- do.call(rbind, lapply(mt$months, function(m) {
+    open_dataset(sprintf("clean_data/od_weather_cells_2021_v3/cells_2021-%s.parquet", m)) |>
+      filter(platform %in% c("Uber", "Lyft"), do_zone_id != 265L, pu_zone_id %in% zones, pu_precip_mm >= 0.1, do_precip_mm >= 0.1) |>
+      select(date, n_trips, pu_precip_mm, do_precip_mm) |> collect() |>
+      mutate(o = findInterval(pu_precip_mm, RAIN_CUTS), d = findInterval(do_precip_mm, RAIN_CUTS)) |> filter(o == d) |>
+      group_by(cat = o, date) |> summarise(trips = sum(n_trips), .groups = "drop") }))
+  ev <- as.Date(c("2021-08-21", "2021-08-22", "2021-08-23", "2021-09-01", "2021-09-02"))      # Henri, then Ida (local dates)
+  sup <- sup |> group_by(cat) |> summarise(both_trips = sum(trips), both_dates = n_distinct(date), ida_henri_share = sum(trips[date %in% ev]) / sum(trips)) |> as.data.frame()
+  stopifnot(nrow(sup) == 4); print(sup)
+  sides <- list(origin = "o", destination = "d", both = c("o", "d"))
+  one <- function(f, y, k, side, who) {                 # who: lyft = base terms, uber = base + interaction, diff = interaction
+    nm <- paste0("rain_", sides[[side]], k); a <- c(if (who != "diff") nm, if (who != "lyft") paste0(nm, ":uber"))
+    data.frame(outcome = y, category = k, side = side, term = who, t(lin(f, y, setNames(rep(1, length(a)), a)))) }
+  ctl <- function(f, y) do.call(rbind, lapply(c("miles", "minutes"), function(v) rbind(
+    data.frame(outcome = y, category = 0, side = v, term = "lyft", t(lin(f, y, setNames(1, v)))),
+    data.frame(outcome = y, category = 0, side = v, term = "diff", t(lin(f, y, setNames(1, paste0(v, ":uber"))))))))
+  ys <- c("gap", "driver_share_dollar", "fare", "driver_pay"); fit_of <- function(y) if (y == "driver_share_dollar") md else mt
+  g <- expand.grid(who = c("lyft", "uber", "diff"), side = names(sides), k = 1:4, stringsAsFactors = FALSE)
+  res <- do.call(rbind, lapply(ys, function(y) rbind(do.call(rbind, Map(function(w, s, k) one(fit_of(y), y, k, s, w), g$who, g$side, g$k)), ctl(fit_of(y), y))))
+  rownames(res) <- NULL; write.csv(merge(res, sup, by.x = "category", by.y = "cat", all.x = TRUE), csv, row.names = FALSE)
+  cell <- function(y, k, s, w) { r <- res[res$outcome == y & res$category == k & res$side == s & res$term == w, ]; stopifnot(nrow(r) == 1)
+    st <- if (r$p < .01) "***" else if (r$p < .05) "**" else if (r$p < .1) "*" else ""
+    c(sprintf("%.4f$^{%s}$", r$est, st), sprintf("(%.4f)", r$se)) }
+  blk <- function(lab, k, s, w) { cs <- lapply(ys, cell, k = k, s = s, w = w)
+    c(paste0(lab, " & ", paste(vapply(cs, `[`, "", 1), collapse = " & "), " \\\\"), paste0(" & ", paste(vapply(cs, `[`, "", 2), collapse = " & "), " \\\\")) }
+  num <- function(x) format(round(x), big.mark = ",", scientific = FALSE, trim = TRUE)
+  panel <- function(w, t) c(sprintf("\\multicolumn{5}{l}{\\emph{%s}} \\\\", t), unlist(lapply(1:4, function(k) blk(BIN_LABS[k], k, "both", w))), "\\midrule")
+  body <- c("\\begingroup\\footnotesize\\setlength{\\tabcolsep}{2pt}", "\\begin{tabular}{lcccc}", "\\toprule",
+    " & Fare $-$ pay (\\$) & Pay / fare & Fare (\\$) & Driver pay (\\$) \\\\", " & (1) & (2) & (3) & (4) \\\\", "\\midrule",
+    panel("lyft", "Lyft: rain at both ends of the trip, relative to no rain"), panel("uber", "Uber: rain at both ends of the trip, relative to no rain"), panel("diff", "Uber $-$ Lyft"),
+    "Miles, minutes $\\times$ platform & Yes & Yes & Yes & Yes \\\\",
+    "Origin, destination, hour-of-week FE $\\times$ platform & Yes & Yes & Yes & Yes \\\\", "Weight & Trips & Fare dollars & Trips & Trips \\\\",
+    sprintf("Mean of outcome & %.3f & %.3f & %.3f & %.3f \\\\", mt$ybar[["gap"]], md$ybar[["driver_share_dollar"]], mt$ybar[["fare"]], mt$ybar[["driver_pay"]]),
+    paste0("Cells & ", paste(rep(num(mt$n_cells), 4), collapse = " & "), " \\\\"), "\\bottomrule", "\\end{tabular}", "",
+    paste0("\\par\\footnotesize ", sprintf("Uber and Lyft trips in 2021 within New York City, %s trips in %s cells (platform, origin, destination, pickup hour, dropoff hour). ", num(mt$n_trips), num(mt$n_cells)),
+      "Rain categories are radar rainfall in the zone during the pickup hour (origin) or dropoff hour (destination); the omitted category is no rain (less than 0.1 mm). Each category includes its lower bound. Each entry is the sum of the origin and destination coefficients for the same category. ",
+      sprintf("Trips with both ends in the category: %s (light), %s (moderate), %s (heavy), %s (extreme). ", num(sup$both_trips[1]), num(sup$both_trips[2]), num(sup$both_trips[3]), num(sup$both_trips[4])),
+      sprintf("The extreme trips fall on %d dates, and %.0f\\%% of them are on the dates of Tropical Storm Henri (21--23 August) or Hurricane Ida (1--2 September), so the standard errors for that category rest on few storms. ", sup$both_dates[4], 100 * sup$ida_henri_share[4]),
+      "Not a difference-in-differences design: there is no event time or reference period. Standard errors in parentheses, two-way clustered by pickup zone and date. *** p$<$0.01, ** p$<$0.05, * p$<$0.1.\\par\\endgroup"))
+  writeLines(body, tex); wrap_for_beamer(tex)
+  print(res[res$side == "both", ], row.names = FALSE); cat("wrote", tex, csv, sep = "\n")
 }
